@@ -1,0 +1,156 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CameraPreferencesKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.hardware</a>
+</div>
+
+<h1>Coverage Summary for Class: CameraPreferencesKt (com.example.mrdetective.domain.hardware)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CameraPreferencesKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (21/21)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.hardware
+&nbsp;
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Хранит выбор игрока об использовании камеры в головоломках с уликами. */
+&nbsp;interface CameraPreferences {
+&nbsp;    val cameraEnabled: Flow&lt;Boolean?&gt;
+&nbsp;
+&nbsp;    /** Сохраняет выбор игрока об использовании камеры в головоломках с уликами. */
+&nbsp;    suspend fun setCameraEnabled(enabled: Boolean)
+&nbsp;}
+&nbsp;
+&nbsp;/** Определяет режим поиска: живая камера или запасная сцена. */
+&nbsp;enum class ClueSearchMode { Camera, AskPermission, Picture }
+&nbsp;
+&nbsp;/** Выбирает поиск на сцене, если камера недоступна или выключена игроком. */
+&nbsp;fun chooseClueSearchMode(
+&nbsp;    cameraEnabled: Boolean?,
+&nbsp;    cameraAvailable: Boolean,
+&nbsp;    permissionGranted: Boolean,
+&nbsp;    permissionDeniedBefore: Boolean,
+&nbsp;): ClueSearchMode =
+<b class="fc">&nbsp;    when {</b>
+<b class="fc">&nbsp;        !cameraAvailable || cameraEnabled == false -&gt; ClueSearchMode.Picture</b>
+<b class="fc">&nbsp;        permissionGranted -&gt; ClueSearchMode.Camera</b>
+<b class="fc">&nbsp;        cameraEnabled != null || permissionDeniedBefore -&gt; ClueSearchMode.Picture</b>
+<b class="fc">&nbsp;        else -&gt; ClueSearchMode.AskPermission</b>
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

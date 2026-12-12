@@ -1,0 +1,101 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CameraPreferences</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.hardware</a>
+</div>
+
+<h1>Coverage Summary for Class: CameraPreferences (com.example.mrdetective.domain.hardware)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">CameraPreferences</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.hardware
+&nbsp;
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Хранит выбор игрока об использовании камеры в головоломках с уликами. */
+&nbsp;interface CameraPreferences {
+&nbsp;    val cameraEnabled: Flow&lt;Boolean?&gt;
+&nbsp;
+&nbsp;    /** Сохраняет выбор игрока об использовании камеры в головоломках с уликами. */
+&nbsp;    suspend fun setCameraEnabled(enabled: Boolean)
+&nbsp;}
+&nbsp;
+&nbsp;/** Определяет режим поиска: живая камера или запасная сцена. */
+&nbsp;enum class ClueSearchMode { Camera, AskPermission, Picture }
+&nbsp;
+&nbsp;/** Выбирает поиск на сцене, если камера недоступна или выключена игроком. */
+&nbsp;fun chooseClueSearchMode(
+&nbsp;    cameraEnabled: Boolean?,
+&nbsp;    cameraAvailable: Boolean,
+&nbsp;    permissionGranted: Boolean,
+&nbsp;    permissionDeniedBefore: Boolean,
+&nbsp;): ClueSearchMode =
+&nbsp;    when {
+&nbsp;        !cameraAvailable || cameraEnabled == false -&gt; ClueSearchMode.Picture
+&nbsp;        permissionGranted -&gt; ClueSearchMode.Camera
+&nbsp;        cameraEnabled != null || permissionDeniedBefore -&gt; ClueSearchMode.Picture
+&nbsp;        else -&gt; ClueSearchMode.AskPermission
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

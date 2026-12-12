@@ -1,0 +1,188 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > SyncProgressUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.usecases.cases</a>
+</div>
+
+<h1>Coverage Summary for Class: SyncProgressUseCase (com.example.mrdetective.domain.usecases.cases)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SyncProgressUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (37/37)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SyncProgressUseCase$invoke$1</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (37/37)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.usecases.cases
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.repositories.PhotoRepository
+&nbsp;import com.example.mrdetective.domain.repositories.ProgressRepository
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/**
+&nbsp; * Запрашивает синхронизацию прогресса расследования.
+&nbsp; *
+&nbsp; * @param progressRepository Репозиторий состояния расследования и найденных улик.
+&nbsp; * @param photoRepository Хранилище снимков улик и их очереди загрузки.
+&nbsp; */
+&nbsp;class SyncProgressUseCase
+<b class="fc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val progressRepository: ProgressRepository,</b>
+<b class="fc">&nbsp;        private val photoRepository: PhotoRepository,</b>
+&nbsp;    ) {
+&nbsp;        /**
+&nbsp;         * Запрашивает синхронизацию прогресса, затем отправку ожидающих загрузки фотографий улик.
+&nbsp;         *
+&nbsp;         * @return Результат запуска синхронизации. При сбое прогресса фото в этом вызове не отправляются.
+&nbsp;         */
+&nbsp;        suspend operator fun invoke(): Result&lt;Unit&gt; {
+<b class="fc">&nbsp;            val progressResult = progressRepository.syncProgress()</b>
+&nbsp;
+<b class="fc">&nbsp;            if (progressResult.isFailure) {</b>
+<b class="fc">&nbsp;                return progressResult</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            return photoRepository.uploadPending()</b>
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

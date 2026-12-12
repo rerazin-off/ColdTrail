@@ -1,0 +1,95 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > ProgressRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.repositories</a>
+</div>
+
+<h1>Coverage Summary for Class: ProgressRepository (com.example.mrdetective.domain.repositories)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProgressRepository</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.repositories
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.models.InvestigationProgress
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Читает, сохраняет, отслеживает и синхронизирует прогресс расследования. */
+&nbsp;interface ProgressRepository {
+&nbsp;    /** Восстанавливает сохранённый прогресс игрока по указанному делу. */
+&nbsp;    suspend fun getProgress(caseId: Int): Result&lt;InvestigationProgress&gt;
+&nbsp;
+&nbsp;    /** Отслеживает изменения списка идентификаторов улик, найденных в расследовании. */
+&nbsp;    fun observeCollectedClueIds(caseId: Int): Flow&lt;Set&lt;Int&gt;&gt;
+&nbsp;
+&nbsp;    /** Сохраняет переданный прогресс расследования. */
+&nbsp;    suspend fun saveProgress(progress: InvestigationProgress): Result&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Записывает итоговое состояние расследования. */
+&nbsp;    suspend fun completeCase(caseId: Int): Result&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Запрашивает синхронизацию локально сохранённых изменений. */
+&nbsp;    suspend fun syncProgress(): Result&lt;Unit&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,513 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>presentation Coverage Report > VibrationViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: presentation<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.presentation.ui</a>
+</div>
+
+<h1>Coverage Summary for Class: VibrationViewModel (com.example.mrdetective.presentation.ui)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">VibrationViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (3/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    26,7%
+  </span>
+  <span class="absValue">
+    (8/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81,8%
+  </span>
+  <span class="absValue">
+    (18/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68,4%
+  </span>
+  <span class="absValue">
+    (134/196)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">VibrationViewModel$load$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (2/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53,7%
+  </span>
+  <span class="absValue">
+    (29/54)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">VibrationViewModel$play$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/111)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">VibrationViewModel$setEnabled$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (2/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    59,7%
+  </span>
+  <span class="absValue">
+    (37/62)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    62,5%
+  </span>
+  <span class="absValue">
+    (5/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    26,7%
+  </span>
+  <span class="absValue">
+    (8/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    68,8%
+  </span>
+  <span class="absValue">
+    (22/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    47,3%
+  </span>
+  <span class="absValue">
+    (200/423)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.presentation.ui
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.mrdetective.domain.hardware.CameraPreferences
+&nbsp;import com.example.mrdetective.domain.hardware.VibrationPreferences
+&nbsp;import com.example.mrdetective.domain.repositories.ProfileStatistics
+&nbsp;import com.example.mrdetective.domain.repositories.ProfileStatisticsRepository
+&nbsp;import com.example.mrdetective.domain.usecases.puzzles.PlayMorseSignalUseCase
+&nbsp;import com.example.mrdetective.presentation.R
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import kotlinx.serialization.Serializable
+&nbsp;import javax.inject.Inject
+&nbsp;import kotlin.coroutines.cancellation.CancellationException
+&nbsp;
+&nbsp;/** Обозначает маршрут к экрану разрешений и настроек устройства. */
+&nbsp;@Serializable
+&nbsp;internal object DeviceSettingsRoute
+&nbsp;
+&nbsp;/**
+&nbsp; * Хранит доступность вибрации, настройку игрока и состояние воспроизведения.
+&nbsp; *
+&nbsp; * @property available Поддерживает ли устройство необходимую возможность.
+&nbsp; * @property enabled Сохранённый выбор игрока. `null` означает, что настройку ещё не задавали.
+&nbsp; * @property loading Выполняется ли первоначальная или повторная загрузка данных.
+&nbsp; * @property saving Выполняется ли запись выбранной настройки.
+&nbsp; * @property playing Воспроизводится ли сигнал Морзе.
+&nbsp; * @property settingsError Ошибка чтения или сохранения настройки, если она произошла.
+&nbsp; * @property playbackError Ошибка воспроизведения вибрации, если она произошла.
+&nbsp; */
+&nbsp;internal data class VibrationState(
+&nbsp;    val available: Boolean,
+&nbsp;    val enabled: Boolean? = null,
+&nbsp;    val loading: Boolean = true,
+&nbsp;    val saving: Boolean = false,
+&nbsp;    val playing: Boolean = false,
+&nbsp;    val settingsError: String? = null,
+&nbsp;    val playbackError: String? = null,
+&nbsp;) {
+&nbsp;    val usesVibration: Boolean
+&nbsp;        get() = available &amp;&amp; enabled == true &amp;&amp; playbackError == null
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Загружает и меняет настройку вибрации, воспроизводит сигналы Морзе.
+&nbsp; *
+&nbsp; * @param strings Локализованные строки для сообщений и состояний экрана.
+&nbsp; * @param preferences Хранилище настройки, которую меняет данный экран.
+&nbsp; * @param playSignal Сценарий проверки и воспроизведения сигнала Морзе.
+&nbsp; */
+&nbsp;@HiltViewModel
+&nbsp;internal class VibrationViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val strings: UiStrings,</b>
+<b class="fc">&nbsp;        private val preferences: VibrationPreferences,</b>
+<b class="fc">&nbsp;        private val playSignal: PlayMorseSignalUseCase,</b>
+<b class="fc">&nbsp;    ) : ViewModel() {</b>
+<b class="fc">&nbsp;        private val mutableState = MutableStateFlow(VibrationState(available = playSignal.isAvailable()))</b>
+<b class="fc">&nbsp;        val state = mutableState.asStateFlow()</b>
+&nbsp;        private var loadJob: Job? = null
+&nbsp;        private var playbackJob: Job? = null
+&nbsp;
+<b class="fc">&nbsp;        init {</b>
+<b class="fc">&nbsp;            load()</b>
+<b class="fc">&nbsp;        }</b>
+&nbsp;
+&nbsp;        /** Читает настройку игрока и проверяет доступность вибрации. */
+&nbsp;        fun load() {
+<b class="pc">&nbsp;            if (loadJob?.isActive == true || state.value.saving) return</b>
+<b class="fc">&nbsp;            mutableState.update { it.copy(loading = true, settingsError = null) }</b>
+<b class="fc">&nbsp;            loadJob =</b>
+<b class="fc">&nbsp;                viewModelScope.launch {</b>
+&nbsp;                    try {
+<b class="fc">&nbsp;                        val enabled = preferences.getVibrationEnabled()</b>
+<b class="fc">&nbsp;                        mutableState.update { it.copy(enabled = enabled, loading = false) }</b>
+&nbsp;                    } catch (error: CancellationException) {
+&nbsp;                        throw error
+&nbsp;                    } catch (_: Exception) {
+<b class="nc">&nbsp;                        mutableState.update { it.copy(loading = false, settingsError = strings.get(R.string.read_vibration_error)) }</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Сохраняет выбранную игроком настройку вибрации. */
+&nbsp;        fun setEnabled(enabled: Boolean) {
+<b class="fc">&nbsp;            val current = state.value</b>
+<b class="pc">&nbsp;            if (current.loading || current.saving || (enabled &amp;&amp; !current.available)) return</b>
+<b class="pc">&nbsp;            if (!enabled) stopPlayback()</b>
+<b class="fc">&nbsp;            mutableState.update { it.copy(saving = true, settingsError = null) }</b>
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+&nbsp;                try {
+<b class="fc">&nbsp;                    preferences.setVibrationEnabled(enabled)</b>
+<b class="fc">&nbsp;                    mutableState.update { it.copy(enabled = enabled, saving = false, playbackError = null) }</b>
+&nbsp;                } catch (error: CancellationException) {
+&nbsp;                    throw error
+&nbsp;                } catch (_: Exception) {
+<b class="nc">&nbsp;                    mutableState.update { it.copy(saving = false, settingsError = strings.get(R.string.save_vibration_error)) }</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Воспроизводит сигнал Морзе и показывает состояние воспроизведения. */
+&nbsp;        fun play(signal: String) {
+<b class="nc">&nbsp;            if (!state.value.usesVibration || state.value.saving || playbackJob?.isActive == true) return</b>
+<b class="nc">&nbsp;            playbackJob =</b>
+<b class="nc">&nbsp;                viewModelScope.launch {</b>
+<b class="nc">&nbsp;                    mutableState.update { it.copy(playing = true) }</b>
+&nbsp;                    try {
+<b class="nc">&nbsp;                        playSignal(signal).getOrThrow()</b>
+&nbsp;                    } catch (error: CancellationException) {
+&nbsp;                        throw error
+&nbsp;                    } catch (_: Exception) {
+<b class="nc">&nbsp;                        mutableState.update { it.copy(playbackError = strings.get(R.string.vibration_playback_error)) }</b>
+&nbsp;                    } finally {
+<b class="nc">&nbsp;                        mutableState.update { it.copy(playing = false) }</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Сбрасывает индикацию воспроизведения при уходе с экрана Морзе. */
+&nbsp;        fun stopPlayback() {
+<b class="nc">&nbsp;            playbackJob?.cancel()</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;/**
+&nbsp; * Хранит настройку камеры для экрана разрешений.
+&nbsp; *
+&nbsp; * @property enabled Сохранённый выбор игрока. `null` означает, что настройку ещё не задавали.
+&nbsp; * @property loading Выполняется ли первоначальная или повторная загрузка данных.
+&nbsp; * @property saving Выполняется ли запись выбранной настройки.
+&nbsp; * @property error Причина ошибки, если она возникла.
+&nbsp; */
+&nbsp;internal data class CameraSettingsState(
+&nbsp;    val enabled: Boolean? = null,
+&nbsp;    val loading: Boolean = true,
+&nbsp;    val saving: Boolean = false,
+&nbsp;    val error: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/**
+&nbsp; * Загружает и изменяет настройку камеры игрока.
+&nbsp; *
+&nbsp; * @param strings Локализованные строки для сообщений и состояний экрана.
+&nbsp; * @param preferences Хранилище настройки, которую меняет данный экран.
+&nbsp; */
+&nbsp;@HiltViewModel
+&nbsp;internal class CameraSettingsViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        private val strings: UiStrings,
+&nbsp;        private val preferences: CameraPreferences,
+&nbsp;    ) : ViewModel() {
+&nbsp;        private val mutableState = MutableStateFlow(CameraSettingsState())
+&nbsp;        val state = mutableState.asStateFlow()
+&nbsp;        private var preferenceJob: Job? = null
+&nbsp;
+&nbsp;        init {
+&nbsp;            load()
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Читает сохранённую настройку камеры для головоломок. */
+&nbsp;        fun load() {
+&nbsp;            if (preferenceJob?.isActive == true) {
+&nbsp;                mutableState.update { it.copy(error = null) }
+&nbsp;                return
+&nbsp;            }
+&nbsp;            mutableState.update { it.copy(loading = true, error = null) }
+&nbsp;            preferenceJob =
+&nbsp;                viewModelScope.launch {
+&nbsp;                    try {
+&nbsp;                        preferences.cameraEnabled.collect { enabled -&gt;
+&nbsp;                            mutableState.update { it.copy(enabled = enabled, loading = false) }
+&nbsp;                        }
+&nbsp;                    } catch (error: CancellationException) {
+&nbsp;                        throw error
+&nbsp;                    } catch (_: Exception) {
+&nbsp;                        mutableState.update { it.copy(loading = false, error = strings.get(R.string.read_camera_error)) }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Сохраняет выбор игрока об использовании камеры устройства в головоломках. */
+&nbsp;        fun setEnabled(enabled: Boolean) {
+&nbsp;            if (state.value.saving) return
+&nbsp;            mutableState.update { it.copy(saving = true, error = null) }
+&nbsp;            viewModelScope.launch {
+&nbsp;                try {
+&nbsp;                    preferences.setCameraEnabled(enabled)
+&nbsp;                    mutableState.update { it.copy(enabled = enabled, saving = false) }
+&nbsp;                    load()
+&nbsp;                } catch (error: CancellationException) {
+&nbsp;                    throw error
+&nbsp;                } catch (_: Exception) {
+&nbsp;                    mutableState.update { it.copy(saving = false, error = strings.get(R.string.save_camera_error)) }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;/** Отражает загрузку, ошибку или результат получения статистики профиля. */
+&nbsp;internal sealed interface ProfileStatisticsState {
+&nbsp;    /** Обозначает загрузку статистики профиля. */
+&nbsp;    data object Loading : ProfileStatisticsState
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Хранит сообщение об ошибке загрузки статистики профиля.
+&nbsp;     *
+&nbsp;     * @property message Сообщение, которое описывает состояние или ошибку.
+&nbsp;     */
+&nbsp;    data class Error(val message: String) : ProfileStatisticsState
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Хранит статистику для отображения в профиле игрока.
+&nbsp;     *
+&nbsp;     * @property statistics Сводка по расследованиям игрока.
+&nbsp;     */
+&nbsp;    data class Content(val statistics: ProfileStatistics) : ProfileStatisticsState
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Загружает статистику профиля и никнейм игрока.
+&nbsp; *
+&nbsp; * @param strings Локализованные строки для сообщений и состояний экрана.
+&nbsp; * @param repository Репозиторий статистики расследований и никнейма игрока.
+&nbsp; */
+&nbsp;@HiltViewModel
+&nbsp;internal class ProfileStatisticsViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        private val strings: UiStrings,
+&nbsp;        private val repository: ProfileStatisticsRepository,
+&nbsp;    ) : ViewModel() {
+&nbsp;        private val mutableState = MutableStateFlow&lt;ProfileStatisticsState&gt;(ProfileStatisticsState.Loading)
+&nbsp;        val state = mutableState.asStateFlow()
+&nbsp;        private val mutableNickname = MutableStateFlow&lt;String?&gt;(null)
+&nbsp;        val nickname = mutableNickname.asStateFlow()
+&nbsp;        private val mutableNicknameError = MutableStateFlow&lt;String?&gt;(null)
+&nbsp;        val nicknameError = mutableNicknameError.asStateFlow()
+&nbsp;        private var loadJob: Job? = null
+&nbsp;        private var nicknameJob: Job? = null
+&nbsp;
+&nbsp;        /** Загружает никнейм для отображения в профиле игрока. */
+&nbsp;        fun loadNickname() {
+&nbsp;            if (nicknameJob?.isActive == true) return
+&nbsp;            mutableNicknameError.value = null
+&nbsp;            nicknameJob =
+&nbsp;                viewModelScope.launch {
+&nbsp;                    repository.loadNickname().fold(
+&nbsp;                        { mutableNickname.value = it },
+&nbsp;                        { mutableNicknameError.value = it.uiMessage(strings, strings.get(R.string.nickname_load_error)) },
+&nbsp;                    )
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Загружает статистику расследований текущего игрока. */
+&nbsp;        fun load() {
+&nbsp;            if (loadJob?.isActive == true) return
+&nbsp;            mutableState.value = ProfileStatisticsState.Loading
+&nbsp;            loadJob =
+&nbsp;                viewModelScope.launch {
+&nbsp;                    mutableState.value =
+&nbsp;                        try {
+&nbsp;                            ProfileStatisticsState.Content(repository.load().getOrThrow())
+&nbsp;                        } catch (error: CancellationException) {
+&nbsp;                            throw error
+&nbsp;                        } catch (error: Exception) {
+&nbsp;                            ProfileStatisticsState.Error(error.uiMessage(strings, strings.get(R.string.statistics_load_error)))
+&nbsp;                        }
+&nbsp;                }
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:39</div>
+</div>
+</body>
+</html>

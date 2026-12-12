@@ -1,0 +1,198 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > SubmitAccusationUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.usecases.accusation</a>
+</div>
+
+<h1>Coverage Summary for Class: SubmitAccusationUseCase (com.example.mrdetective.domain.usecases.accusation)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SubmitAccusationUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (41/41)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SubmitAccusationUseCase$invoke$1</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (41/41)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.usecases.accusation
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.models.Accusation
+&nbsp;import com.example.mrdetective.domain.models.DomainError
+&nbsp;import com.example.mrdetective.domain.repositories.AccusationRepository
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/**
+&nbsp; * Проверяет идентификаторы дела и подозреваемого и отправляет улики для вынесения вердикта.
+&nbsp; *
+&nbsp; * @param repository Репозиторий, который отправляет обвинение и получает вердикт.
+&nbsp; */
+&nbsp;class SubmitAccusationUseCase
+<b class="fc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val repository: AccusationRepository,</b>
+&nbsp;    ) {
+&nbsp;        /**
+&nbsp;         * Отклоняет недопустимые идентификаторы дела и подозреваемого до вызова репозитория.
+&nbsp;         *
+&nbsp;         * @param caseId Идентификатор выбранного дела.
+&nbsp;         * @param suspectId Идентификатор подозреваемого в выбранном деле.
+&nbsp;         * @param clueIds Идентификаторы улик, передаваемых в поддержку обвинения.
+&nbsp;         * @return Вердикт с объяснением или ошибка валидации или отправки.
+&nbsp;         */
+&nbsp;        suspend operator fun invoke(
+&nbsp;            caseId: Int,
+&nbsp;            suspectId: Int,
+&nbsp;            clueIds: List&lt;Int&gt;,
+&nbsp;        ): Result&lt;Accusation&gt; {
+<b class="fc">&nbsp;            if (caseId &lt;= 0 || suspectId &lt;= 0) {</b>
+<b class="fc">&nbsp;                return Result.failure(</b>
+<b class="fc">&nbsp;                    DomainError.Validation(&quot;Некорректные данные обвинения&quot;),</b>
+&nbsp;                )
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            return repository.submitAccusation(</b>
+<b class="fc">&nbsp;                caseId,</b>
+<b class="fc">&nbsp;                suspectId,</b>
+<b class="fc">&nbsp;                clueIds,</b>
+&nbsp;            )
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

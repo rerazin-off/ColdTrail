@@ -1,0 +1,286 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>presentation Coverage Report > CasesViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: presentation<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.presentation.ui</a>
+</div>
+
+<h1>Coverage Summary for Class: CasesViewModel (com.example.mrdetective.presentation.ui)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CasesViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16,7%
+  </span>
+  <span class="absValue">
+    (2/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (8/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    39,3%
+  </span>
+  <span class="absValue">
+    (42/107)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CasesViewModel$reload$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    97,6%
+  </span>
+  <span class="absValue">
+    (81/83)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (3/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    31,2%
+  </span>
+  <span class="absValue">
+    (5/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    65,4%
+  </span>
+  <span class="absValue">
+    (17/26)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    64,7%
+  </span>
+  <span class="absValue">
+    (123/190)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.presentation.ui
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.mrdetective.domain.models.Case
+&nbsp;import com.example.mrdetective.domain.models.DomainError
+&nbsp;import com.example.mrdetective.domain.usecases.cases.LoadAvailableCasesUseCase
+&nbsp;import com.example.mrdetective.presentation.R
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;import kotlin.coroutines.cancellation.CancellationException
+&nbsp;
+&nbsp;/** Описывает четыре состояния отображения списка дел. */
+&nbsp;sealed interface CasesUiState {
+&nbsp;    /** Обозначает загрузку списка дел. */
+&nbsp;    data object Loading : CasesUiState
+&nbsp;
+&nbsp;    /** Обозначает отсутствие доступных игроку дел. */
+&nbsp;    data object Empty : CasesUiState
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Хранит дела для отображения в списке.
+&nbsp;     *
+&nbsp;     * @property cases Дела, готовые к показу в списке.
+&nbsp;     */
+&nbsp;    data class Content(val cases: List&lt;Case&gt;) : CasesUiState
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Хранит ошибку, возникшую при загрузке списка дел.
+&nbsp;     *
+&nbsp;     * @property unauthorized Возникла ли ошибка из-за отсутствия действующей сессии.
+&nbsp;     * @property message Сообщение, которое описывает состояние или ошибку.
+&nbsp;     */
+&nbsp;    data class Error(val unauthorized: Boolean, val message: String? = null) : CasesUiState
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Загружает и обновляет список дел для текущей сессии.
+&nbsp; *
+&nbsp; * @param strings Локализованные строки для сообщений и состояний экрана.
+&nbsp; * @param loadAvailableCases Сценарий загрузки каталога дел.
+&nbsp; */
+&nbsp;@HiltViewModel
+&nbsp;class CasesViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val strings: UiStrings,</b>
+<b class="fc">&nbsp;        private val loadAvailableCases: LoadAvailableCasesUseCase,</b>
+<b class="fc">&nbsp;    ) : ViewModel() {</b>
+<b class="fc">&nbsp;        private val mutableState = MutableStateFlow&lt;CasesUiState&gt;(CasesUiState.Loading)</b>
+<b class="fc">&nbsp;        val state = mutableState.asStateFlow()</b>
+&nbsp;
+&nbsp;        private var loadJob: Job? = null
+&nbsp;
+&nbsp;        internal fun updateCaseStatus(
+&nbsp;            caseId: Int,
+&nbsp;            status: String,
+&nbsp;        ) {
+<b class="nc">&nbsp;            mutableState.update { current -&gt;</b>
+<b class="nc">&nbsp;                if (current is CasesUiState.Content) {</b>
+<b class="nc">&nbsp;                    current.copy(cases = current.cases.map { if (it.id == caseId) it.copy(status = status) else it })</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    current</b>
+<b class="nc">&nbsp;                }</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Сбрасывает текущее состояние списка дел. */
+&nbsp;        fun reset() {
+<b class="nc">&nbsp;            loadJob?.cancel()</b>
+<b class="nc">&nbsp;            loadJob = null</b>
+<b class="nc">&nbsp;            mutableState.value = CasesUiState.Loading</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Перезагружает список дел текущего игрока. */
+&nbsp;        fun reload() {
+<b class="pc">&nbsp;            if (loadJob?.isActive == true) return</b>
+<b class="fc">&nbsp;            loadJob =</b>
+<b class="fc">&nbsp;                viewModelScope.launch {</b>
+<b class="pc">&nbsp;                    if (state.value !is CasesUiState.Content) mutableState.value = CasesUiState.Loading</b>
+<b class="fc">&nbsp;                    mutableState.value =</b>
+<b class="fc">&nbsp;                        try {</b>
+<b class="fc">&nbsp;                            val cases = loadAvailableCases().getOrThrow()</b>
+<b class="fc">&nbsp;                            if (cases.isEmpty()) CasesUiState.Empty else CasesUiState.Content(cases)</b>
+<b class="nc">&nbsp;                        } catch (error: CancellationException) {</b>
+&nbsp;                            throw error
+<b class="fc">&nbsp;                        } catch (error: Exception) {</b>
+<b class="fc">&nbsp;                            CasesUiState.Error(</b>
+<b class="fc">&nbsp;                                error is DomainError.Unauthorized,</b>
+<b class="fc">&nbsp;                                error.uiMessage(strings, strings.get(R.string.cases_load_error)),</b>
+&nbsp;                            )
+&nbsp;                        }
+&nbsp;                }
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:39</div>
+</div>
+</body>
+</html>

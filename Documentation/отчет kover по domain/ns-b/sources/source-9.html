@@ -1,0 +1,110 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > PlayCodeChallengeUseCaseKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.usecases.puzzles</a>
+</div>
+
+<h1>Coverage Summary for Class: PlayCodeChallengeUseCaseKt (com.example.mrdetective.domain.usecases.puzzles)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">PlayCodeChallengeUseCaseKt</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.usecases.puzzles
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.models.DomainError
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;const val CODE_CHALLENGE_LENGTH = 4
+&nbsp;
+&nbsp;/**
+&nbsp; * Проверяет формат числового ответа и отправляет его на проверку.
+&nbsp; *
+&nbsp; * @param playPuzzle Сценарий передачи ответа в репозиторий головоломок.
+&nbsp; */
+&nbsp;class PlayCodeChallengeUseCase
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        private val playPuzzle: PlayPuzzleUseCase,
+&nbsp;    ) {
+&nbsp;        /**
+&nbsp;         * Отклоняет ответ, если он состоит не из четырёх цифр.
+&nbsp;         *
+&nbsp;         * @param investigationId Ненулевой идентификатор расследования. Отрицательный идентификатор относится
+&nbsp;         *   к локальной записи.
+&nbsp;         * @param puzzleId Идентификатор головоломки, ответ на которую проверяется.
+&nbsp;         * @param answer Четыре цифры в виде строки. Начальный ноль сохраняется.
+&nbsp;         * @return Результат проверки кода или ошибка, в том числе если ответ ожидает синхронизации.
+&nbsp;         */
+&nbsp;        suspend operator fun invoke(
+&nbsp;            investigationId: Int,
+&nbsp;            puzzleId: Int,
+&nbsp;            answer: String,
+&nbsp;        ): Result&lt;Boolean&gt; {
+&nbsp;            if (answer.length != CODE_CHALLENGE_LENGTH || answer.any { it !in &#39;0&#39;..&#39;9&#39; }) {
+&nbsp;                return Result.failure(DomainError.Validation(&quot;Введите четыре цифры.&quot;))
+&nbsp;            }
+&nbsp;            return playPuzzle(investigationId, puzzleId, answer)
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CameraSubmission</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.repositories</a>
+</div>
+
+<h1>Coverage Summary for Class: CameraSubmission (com.example.mrdetective.domain.repositories)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CameraSubmission</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/24)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.repositories
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.models.CameraChallenge
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Показывает, принят ли снимок улики или он ожидает синхронизации. */
+<b class="nc">&nbsp;enum class CameraSubmission { Pending, Awarded, Failed }</b>
+&nbsp;
+&nbsp;/** Загружает головоломки с камерой и отслеживает отправку снимков. */
+&nbsp;interface CameraChallengeRepository {
+&nbsp;    /** Загружает доступные головоломки с камерой для указанного дела. */
+&nbsp;    suspend fun load(caseId: Int): Result&lt;List&lt;CameraChallenge&gt;&gt;
+&nbsp;
+&nbsp;    /** Отправляет локальный снимок для выбранной головоломки с камерой. */
+&nbsp;    suspend fun submit(
+&nbsp;        challenge: CameraChallenge,
+&nbsp;        photoPath: String,
+&nbsp;    ): Result&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Отслеживает, находится ли отправка снимка в очереди или уже принята. */
+&nbsp;    fun observeSubmission(challenge: CameraChallenge): Flow&lt;CameraSubmission&gt;
+&nbsp;
+&nbsp;    /** Отслеживает ошибку отправки снимка, если она есть. */
+&nbsp;    fun observeSubmissionError(challenge: CameraChallenge): Flow&lt;String?&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

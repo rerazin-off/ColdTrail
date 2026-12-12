@@ -1,0 +1,203 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > DomainErrorKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.models</a>
+</div>
+
+<h1>Coverage Summary for Class: DomainErrorKt (com.example.mrdetective.domain.models)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">DomainErrorKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    77,4%
+  </span>
+  <span class="absValue">
+    (24/31)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.models
+&nbsp;
+&nbsp;import kotlin.coroutines.cancellation.CancellationException
+&nbsp;
+&nbsp;/**
+&nbsp; * Определяет общие категории ошибок для домена, слоя данных и интерфейса.
+&nbsp; *
+&nbsp; * @param message Сообщение, которое описывает состояние или ошибку.
+&nbsp; * @param cause Исходное исключение, если известна причина сбоя.
+&nbsp; */
+&nbsp;sealed class DomainError(
+&nbsp;    message: String? = null,
+&nbsp;    cause: Throwable? = null,
+&nbsp;) : Exception(message, cause) {
+&nbsp;    /**
+&nbsp;     * Обозначает ошибку ввода или игрового действия, которую может исправить игрок.
+&nbsp;     *
+&nbsp;     * @param message Сообщение, которое описывает состояние или ошибку.
+&nbsp;     */
+&nbsp;    class Validation(message: String) : DomainError(message)
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Обозначает отсутствие запрошенных игровых данных.
+&nbsp;     *
+&nbsp;     * @param message Сообщение, которое описывает состояние или ошибку.
+&nbsp;     */
+&nbsp;    class NotFound(message: String = &quot;Не найдено&quot;) : DomainError(message)
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Обозначает отсутствие или истечение авторизованной сессии.
+&nbsp;     *
+&nbsp;     * @param message Сообщение, которое описывает состояние или ошибку.
+&nbsp;     */
+&nbsp;    class Unauthorized(message: String = &quot;Нет доступа&quot;) : DomainError(message)
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Представляет сетевой сбой и его категорию.
+&nbsp;     *
+&nbsp;     * @param cause Исходное исключение, если известна причина сбоя.
+&nbsp;     * @property kind Категория сетевого сбоя для выбора понятного сообщения игроку.
+&nbsp;     */
+&nbsp;    class Network(
+&nbsp;        cause: Throwable? = null,
+&nbsp;        val kind: Kind = Kind.Connection,
+&nbsp;    ) : DomainError(&quot;Ошибка сети&quot;, cause) {
+&nbsp;        /** Различает отсутствие сети, сбой сервера и другие сбои соединения. */
+&nbsp;        enum class Kind { Offline, Server, Timeout, Connection }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Обозначает операцию, ожидающую синхронизации. */
+&nbsp;    class SyncPending : DomainError(&quot;Данные ожидают синхронизации&quot;)
+&nbsp;
+&nbsp;    /** Обозначает недоступность нужного оборудования устройства. */
+&nbsp;    class HardwareUnavailable : DomainError(&quot;Вибрация недоступна на этом устройстве&quot;)
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Сохраняет причину ошибки, для которой нет более точной категории домена.
+&nbsp;     *
+&nbsp;     * @param cause Исходное исключение, если известна причина сбоя.
+&nbsp;     */
+&nbsp;    class Unknown(cause: Throwable? = null) : DomainError(cause?.message, cause)
+&nbsp;}
+&nbsp;
+&nbsp;/** Сохраняет существующую ошибку домена или оборачивает неклассифицированный сбой. */
+<b class="pc">&nbsp;fun Throwable.toDomainError(): DomainError = this as? DomainError ?: DomainError.Unknown(this)</b>
+&nbsp;
+&nbsp;/** Возвращает результат доменной операции и передаёт исключение отмены корутины вызывающему коду. */
+&nbsp;inline fun &lt;T&gt; domainCatching(block: () -&gt; T): Result&lt;T&gt; =
+&nbsp;    try {
+<b class="fc">&nbsp;        Result.success(block())</b>
+&nbsp;    } catch (e: CancellationException) {
+&nbsp;        throw e
+&nbsp;    } catch (e: Throwable) {
+<b class="fc">&nbsp;        Result.failure(e.toDomainError())</b>
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

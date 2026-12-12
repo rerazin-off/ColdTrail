@@ -1,0 +1,187 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > ClueChallengeChoice</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.usecases.clues</a>
+</div>
+
+<h1>Coverage Summary for Class: ClueChallengeChoice (com.example.mrdetective.domain.usecases.clues)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ClueChallengeChoice</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.usecases.clues
+&nbsp;
+&nbsp;import com.example.mrdetective.domain.repositories.CameraChallengeRepository
+&nbsp;import com.example.mrdetective.domain.repositories.CodeChallengeRepository
+&nbsp;import com.example.mrdetective.domain.repositories.MorseChallengeRepository
+&nbsp;import kotlinx.coroutines.async
+&nbsp;import kotlinx.coroutines.coroutineScope
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Перечисляет типы головоломок, доступных при поиске улик. */
+&nbsp;enum class ClueChallengeKind { Morse, Camera, Code }
+&nbsp;
+&nbsp;/**
+&nbsp; * Указывает головоломку, выбранную для следующей попытки добыть улику.
+&nbsp; *
+&nbsp; * @property puzzleId Идентификатор головоломки.
+&nbsp; * @property kind Тип головоломки для выбора маршрута.
+&nbsp; */
+<b class="fc">&nbsp;data class ClueChallengeChoice(val puzzleId: Int, val kind: ClueChallengeKind)</b>
+&nbsp;
+&nbsp;/**
+&nbsp; * Выбирает доступную головоломку, которую ещё не решили и за которую не получили награду.
+&nbsp; *
+&nbsp; * @param morse Репозиторий головоломок Морзе.
+&nbsp; * @param camera Источник доступных головоломок с камерой.
+&nbsp; * @param code Репозиторий головоломок с цифровым кодом.
+&nbsp; */
+&nbsp;class ChooseClueChallengeUseCase
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        private val morse: MorseChallengeRepository,
+&nbsp;        private val camera: CameraChallengeRepository,
+&nbsp;        private val code: CodeChallengeRepository,
+&nbsp;    ) {
+&nbsp;        /**
+&nbsp;         * Возвращает одну доступную головоломку из поддерживаемых типов, если такие остались.
+&nbsp;         *
+&nbsp;         * @param caseId Идентификатор выбранного дела.
+&nbsp;         * @return Доступная головоломка, `null` при полном списке без доступных головоломок или ошибка
+&nbsp;         *   загрузки.
+&nbsp;         */
+&nbsp;        suspend operator fun invoke(caseId: Int): Result&lt;ClueChallengeChoice?&gt; =
+&nbsp;            coroutineScope {
+&nbsp;                val morseLoad = async { morse.load(caseId) }
+&nbsp;                val cameraLoad = async { camera.load(caseId) }
+&nbsp;                val codeLoad = async { code.load(caseId) }
+&nbsp;                val morseResult = morseLoad.await()
+&nbsp;                val cameraResult = cameraLoad.await()
+&nbsp;                val codeResult = codeLoad.await()
+&nbsp;                val choices =
+&nbsp;                    buildList {
+&nbsp;                        morseResult.getOrNull()?.puzzles.orEmpty().forEach {
+&nbsp;                            if (!it.solved &amp;&amp; !it.rewardClaimed) add(ClueChallengeChoice(it.id, ClueChallengeKind.Morse))
+&nbsp;                        }
+&nbsp;                        cameraResult.getOrNull().orEmpty().forEach {
+&nbsp;                            if (!it.pendingOrCompleted &amp;&amp; !it.rewardClaimed) add(ClueChallengeChoice(it.id, ClueChallengeKind.Camera))
+&nbsp;                        }
+&nbsp;                        codeResult.getOrNull()?.puzzles.orEmpty().forEach {
+&nbsp;                            if (!it.solved &amp;&amp; !it.rewardClaimed) add(ClueChallengeChoice(it.id, ClueChallengeKind.Code))
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                val choice = choices.randomOrNull()
+&nbsp;                val error = cameraResult.exceptionOrNull() ?: morseResult.exceptionOrNull() ?: codeResult.exceptionOrNull()
+&nbsp;                if (choice == null &amp;&amp; error != null) Result.failure(error) else Result.success(choice)
+&nbsp;            }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>

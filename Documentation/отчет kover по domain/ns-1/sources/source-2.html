@@ -1,0 +1,173 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CameraDirectionFilter</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mrdetective.domain.hardware</a>
+</div>
+
+<h1>Coverage Summary for Class: CameraDirectionFilter (com.example.mrdetective.domain.hardware)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CameraDirectionFilter</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    94,4%
+  </span>
+  <span class="absValue">
+    (17/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    96,8%
+  </span>
+  <span class="absValue">
+    (92/95)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mrdetective.domain.hardware
+&nbsp;
+&nbsp;import kotlin.math.abs
+&nbsp;import kotlin.math.exp
+&nbsp;
+&nbsp;/** Сглаживает азимут и наклон камеры с учётом перехода через север. */
+<b class="fc">&nbsp;class CameraDirectionFilter {</b>
+&nbsp;    private var direction: CameraDirection? = null
+&nbsp;    private var lastSampleNanos = 0L
+&nbsp;
+&nbsp;    /** Принимает показание датчика и возвращает сглаженное направление. */
+&nbsp;    fun update(
+&nbsp;        reading: CameraDirection,
+&nbsp;        timestampNanos: Long,
+&nbsp;    ): CameraDirection {
+<b class="fc">&nbsp;        val previous = direction</b>
+<b class="fc">&nbsp;        val elapsed = timestampNanos - lastSampleNanos</b>
+<b class="fc">&nbsp;        lastSampleNanos = timestampNanos</b>
+<b class="pc">&nbsp;        if (previous == null || elapsed &lt;= 0 || elapsed &gt; 500_000_000L) {</b>
+<b class="fc">&nbsp;            direction = reading</b>
+<b class="fc">&nbsp;            return reading</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        val weight = 1f - exp(-elapsed / 120_000_000f)</b>
+<b class="fc">&nbsp;        val azimuthDelta = (reading.azimuth - previous.azimuth + 540f) % 360f - 180f</b>
+<b class="fc">&nbsp;        val elevationDelta = reading.elevation - previous.elevation</b>
+<b class="fc">&nbsp;        val result =</b>
+<b class="fc">&nbsp;            CameraDirection(</b>
+<b class="fc">&nbsp;                azimuth = (previous.azimuth + movement(azimuthDelta, weight) + 360f) % 360f,</b>
+<b class="fc">&nbsp;                elevation = previous.elevation + movement(elevationDelta, weight),</b>
+&nbsp;            )
+<b class="fc">&nbsp;        direction = result</b>
+<b class="fc">&nbsp;        return result</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Сбрасывает предыдущее направление перед следующим измерением. */
+&nbsp;    fun reset() {
+<b class="nc">&nbsp;        direction = null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private fun movement(
+&nbsp;        delta: Float,
+&nbsp;        weight: Float,
+<b class="fc">&nbsp;    ): Float = if (abs(delta) &lt; 0.6f) 0f else delta * weight</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-12 17:28</div>
+</div>
+</body>
+</html>
