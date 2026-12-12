@@ -43,6 +43,10 @@ class FakeAuthRepository
             sessionCheck.complete(userId)
         }
 
+        fun failSessionCheck() {
+            sessionCheck.completeExceptionally(DomainError.Network())
+        }
+
         override suspend fun currentUser(): String? = sessionCheck.await()
 
         override suspend fun signIn(

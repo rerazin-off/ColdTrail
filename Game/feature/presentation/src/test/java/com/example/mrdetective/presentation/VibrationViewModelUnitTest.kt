@@ -23,20 +23,21 @@ class VibrationViewModelUnitTest {
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
     @Test
-    fun `вибрация включается на поддерживаемом устройстве`() = runTest {
-        val preferences = mockk<VibrationPreferences>()
-        val player = mockk<MorseSignalPlayer>()
-        every { player.isAvailable() } returns true
-        coEvery { preferences.getVibrationEnabled() } returns false
-        coEvery { preferences.setVibrationEnabled(true) } returns Unit
-        val viewModel = VibrationViewModel(mockk(), preferences, PlayMorseSignalUseCase(player))
-        advanceUntilIdle()
-        assertFalse(viewModel.state.value.usesVibration)
+    fun `вибрация включается на поддерживаемом устройстве`() =
+        runTest {
+            val preferences = mockk<VibrationPreferences>()
+            val player = mockk<MorseSignalPlayer>()
+            every { player.isAvailable() } returns true
+            coEvery { preferences.getVibrationEnabled() } returns false
+            coEvery { preferences.setVibrationEnabled(true) } returns Unit
+            val viewModel = VibrationViewModel(mockk(), preferences, PlayMorseSignalUseCase(player))
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.usesVibration)
 
-        viewModel.setEnabled(true)
-        advanceUntilIdle()
+            viewModel.setEnabled(true)
+            advanceUntilIdle()
 
-        assertTrue(viewModel.state.value.usesVibration)
-        coVerify(exactly = 1) { preferences.setVibrationEnabled(true) }
-    }
+            assertTrue(viewModel.state.value.usesVibration)
+            coVerify(exactly = 1) { preferences.setVibrationEnabled(true) }
+        }
 }

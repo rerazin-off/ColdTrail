@@ -20,16 +20,17 @@ class ProfileStatisticsViewModelUnitTest {
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
     @Test
-    fun `после загрузки профиль показывает статистику`() = runTest {
-        val repository = mockk<ProfileStatisticsRepository>()
-        val statistics = ProfileStatistics(total = 3, active = 2, solved = 1)
-        coEvery { repository.load() } returns Result.success(statistics)
-        val viewModel = ProfileStatisticsViewModel(mockk(), repository)
+    fun `после загрузки профиль показывает статистику`() =
+        runTest {
+            val repository = mockk<ProfileStatisticsRepository>()
+            val statistics = ProfileStatistics(total = 3, active = 2, solved = 1)
+            coEvery { repository.load() } returns Result.success(statistics)
+            val viewModel = ProfileStatisticsViewModel(mockk(), repository)
 
-        viewModel.state.test {
-            assertEquals(ProfileStatisticsState.Loading, awaitItem())
-            viewModel.load()
-            assertEquals(ProfileStatisticsState.Content(statistics), awaitItem())
+            viewModel.state.test {
+                assertEquals(ProfileStatisticsState.Loading, awaitItem())
+                viewModel.load()
+                assertEquals(ProfileStatisticsState.Content(statistics), awaitItem())
+            }
         }
-    }
 }

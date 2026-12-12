@@ -26,40 +26,43 @@ class CasesViewModelUnitTest {
     private val strings = mockk<UiStrings>()
 
     @Test
-    fun `после загрузки отображаются дела`() = runTest {
-        val cases = listOf(Case(id = 1, title = "Пропажа", introduction = "Пропала картина"))
-        coEvery { repository.getAvailableCases() } returns Result.success(cases)
-        val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
+    fun `после загрузки отображаются дела`() =
+        runTest {
+            val cases = listOf(Case(id = 1, title = "Пропажа", introduction = "Пропала картина"))
+            coEvery { repository.getAvailableCases() } returns Result.success(cases)
+            val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
 
-        viewModel.reload()
-        advanceUntilIdle()
+            viewModel.reload()
+            advanceUntilIdle()
 
-        assertEquals(CasesUiState.Content(cases), viewModel.state.value)
-    }
-
-    @Test
-    fun `пустой список показывает пустое состояние`() = runTest {
-        coEvery { repository.getAvailableCases() } returns Result.success(emptyList())
-        val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
-
-        viewModel.reload()
-        advanceUntilIdle()
-
-        assertEquals(CasesUiState.Empty, viewModel.state.value)
-    }
+            assertEquals(CasesUiState.Content(cases), viewModel.state.value)
+        }
 
     @Test
-    fun `без интернета появляется сообщение об ошибке`() = runTest {
-        val message = "Нет подключения к интернету"
-        every { strings.get(R.string.cases_load_error) } returns "Не удалось загрузить дела"
-        every { strings.get(R.string.network_offline) } returns message
-        val error = DomainError.Network(kind = DomainError.Network.Kind.Offline)
-        coEvery { repository.getAvailableCases() } returns Result.failure(error)
-        val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
+    fun `пустой список показывает пустое состояние`() =
+        runTest {
+            coEvery { repository.getAvailableCases() } returns Result.success(emptyList())
+            val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
 
-        viewModel.reload()
-        advanceUntilIdle()
+            viewModel.reload()
+            advanceUntilIdle()
 
-        assertEquals(CasesUiState.Error(unauthorized = false, message = message), viewModel.state.value)
-    }
+            assertEquals(CasesUiState.Empty, viewModel.state.value)
+        }
+
+    @Test
+    fun `без интернета появляется сообщение об ошибке`() =
+        runTest {
+            val message = "Нет подключения к интернету"
+            every { strings.get(R.string.cases_load_error) } returns "Не удалось загрузить дела"
+            every { strings.get(R.string.network_offline) } returns message
+            val error = DomainError.Network(kind = DomainError.Network.Kind.Offline)
+            coEvery { repository.getAvailableCases() } returns Result.failure(error)
+            val viewModel = CasesViewModel(strings, LoadAvailableCasesUseCase(repository))
+
+            viewModel.reload()
+            advanceUntilIdle()
+
+            assertEquals(CasesUiState.Error(unauthorized = false, message = message), viewModel.state.value)
+        }
 }

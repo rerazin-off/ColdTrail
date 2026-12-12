@@ -47,6 +47,7 @@ import com.example.mrdetective.domain.usecases.clues.ClueChallengeChoice
 import com.example.mrdetective.presentation.R
 import com.example.mrdetective.presentation.ui.components.AppButton
 import com.example.mrdetective.presentation.ui.components.AppButtonStyle
+import com.example.mrdetective.presentation.ui.components.CameraAccess
 import com.example.mrdetective.presentation.ui.components.ClueRewardDialog
 import com.example.mrdetective.presentation.ui.components.ErrorNotice
 import com.example.mrdetective.presentation.ui.components.rememberCameraAccess
@@ -103,6 +104,7 @@ internal fun ChooseClueChallengeScreen(
 internal fun CameraClueScreen(
     viewModel: CameraClueViewModel,
     cameraSettings: CameraSettingsViewModel,
+    cameraAccess: @Composable ((Boolean) -> Unit) -> CameraAccess = { rememberCameraAccess(it) },
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -110,7 +112,7 @@ internal fun CameraClueScreen(
     val searchingScene by viewModel.searchingScene.collectAsStateWithLifecycle()
     val hardware by viewModel.hardware.collectAsStateWithLifecycle()
     val access =
-        rememberCameraAccess { granted ->
+        cameraAccess { granted ->
             cameraSettings.setEnabled(granted)
             viewModel.useScene(!granted)
         }

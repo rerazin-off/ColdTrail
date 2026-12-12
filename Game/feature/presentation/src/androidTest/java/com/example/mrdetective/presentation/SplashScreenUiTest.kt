@@ -26,4 +26,13 @@ class SplashScreenUiTest {
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertIsDisplayed()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.sign_in_title)).assertDoesNotExist()
     }
+
+    @Test
+    fun failedSessionCheckShowsErrorOnSignInScreen() {
+        val testComponent = DaggerStartupTestComponent.create()
+        testComponent.fakeAuth().failSessionCheck()
+        composeRule.setStartupContent(composeRule.activity, testComponent)
+
+        composeRule.expectText(R.string.session_restore_error)
+    }
 }
