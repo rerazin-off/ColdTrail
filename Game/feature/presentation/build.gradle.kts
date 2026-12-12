@@ -4,6 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version libs.versions.kotlin.get()
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -53,4 +54,24 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(project(":core:domain"))
+}
+kover {
+    currentProject {
+        createVariant("viewModelLogic") {
+            add("debug")
+        }
+    }
+
+    reports {
+        variant("viewModelLogic") {
+            filters {
+                includes {
+                    classes(
+                        "com.example.mrdetective.presentation.ui.*ViewModel",
+                        "com.example.mrdetective.presentation.ui.*ViewModel\$*",
+                    )
+                }
+            }
+        }
+    }
 }
