@@ -2,6 +2,7 @@ package com.example.mrdetective.presentation
 
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.repositories.AuthRepository
+import com.example.mrdetective.domain.repositories.CaseRepository
 import dagger.Binds
 import dagger.Component
 import dagger.Module
@@ -18,35 +19,41 @@ abstract class TestAuthModule {
     abstract fun bindAuthRepository(fake: FakeAuthRepository): AuthRepository
 }
 
-/** Собирает зависимости только для сценариев запуска и входа. */
+/** Собирает зависимости для сценариев запуска, входа и списка дел. */
 @Singleton
-@Component(modules = [TestAuthModule::class])
+@Component(modules = [TestAuthModule::class, TestCasesModule::class])
 interface StartupTestComponent {
     fun authRepository(): AuthRepository
 
     fun fakeAuth(): FakeAuthRepository
+
+    fun casesRepository(): CaseRepository
+
+    fun fakeCases(): FakeCaseRepository
 }
 
-/** Позволяет тесту управлять завершением проверки сессии и имитирует отказ во входе. */
+/** Имитирует проверку сессии и вход с тестовыми данными. */
 @Singleton
 class FakeAuthRepository
     @Inject
     constructor() : AuthRepository {
-        private val sessionCheck = CompletableDeferred<Unit>()
+        private val sessionCheck = CompletableDeferred<String?>()
 
-        fun finishSessionCheck() {
-            sessionCheck.complete(Unit)
+        fun finishSessionCheck(userId: String? = null) {
+            sessionCheck.complete(userId)
         }
 
-        override suspend fun currentUser(): String? {
-            sessionCheck.await()
-            return null
-        }
+        override suspend fun currentUser(): String? = sessionCheck.await()
 
         override suspend fun signIn(
             email: String,
             password: String,
-        ): Result<String> = Result.failure(DomainError.Unauthorized())
+        ): Result<String> =
+            if (email == "player@example.com" && password == "correct-password") {
+                Result.success("player-1")
+            } else {
+                Result.failure(DomainError.Unauthorized())
+            }
 
         override suspend fun signUp(
             email: String,

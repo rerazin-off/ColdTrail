@@ -20,7 +20,7 @@ class SplashScreenUiTest {
     @Test
     fun splashShowsProgressWhileCheckingSession() {
         val testComponent = DaggerStartupTestComponent.create()
-        composeRule.setStartupContent(composeRule.activity, testComponent.authRepository())
+        composeRule.setStartupContent(composeRule.activity, testComponent)
 
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.checking_session)).assertIsDisplayed()
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertIsDisplayed()

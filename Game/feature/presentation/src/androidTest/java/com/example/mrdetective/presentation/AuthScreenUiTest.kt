@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,24 +26,34 @@ class AuthScreenUiTest {
 
     @Before
     fun setUp() {
-        composeRule.setStartupContent(composeRule.activity, testComponent.authRepository())
+        testComponent.fakeAuth().finishSessionCheck()
+        composeRule.setStartupContent(composeRule.activity, testComponent)
+    }
+
+    @Test
+    fun signInOpensCasesWhenCredentialsAreValid() {
+        signIn("correct-password")
+
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.your_cases)).assertIsDisplayed()
     }
 
     @Test
     fun signInShowsErrorWhenPasswordIsRejected() {
-        testComponent.fakeAuth().finishSessionCheck()
-        val signInTitle = composeRule.activity.getString(R.string.sign_in_title)
+        signIn("wrong-password")
+
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.credentials_error)).assertIsDisplayed()
+    }
+
+    private fun signIn(password: String) {
+        val signInButton = hasText(composeRule.activity.getString(R.string.sign_in)) and hasClickAction()
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText(signInTitle).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(signInButton).fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.email))
             .performTextInput("player@example.com")
         composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.password))
-            .performTextInput("wrong-password")
-        val signInButton = hasText(composeRule.activity.getString(R.string.sign_in)) and hasClickAction()
+            .performTextInput(password)
         composeRule.onNode(signInButton).performScrollTo().performClick()
-
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.credentials_error)).assertIsDisplayed()
     }
 }
