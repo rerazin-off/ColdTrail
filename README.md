@@ -33,10 +33,20 @@
 - **Серверная часть** на Supabase с Auth, PostgreSQL, Storage и Edge Functions.
 - **Диалоги с ИИ** через Groq с резервным запросом к Google Gemini.
 
+## Тестирование
+
+- **Юнит-тесты** проверяют use case, ViewModel, валидацию и преобразование DTO в модели домена.
+- **Compose UI-тесты** в `presentation/src/androidTest` проверяют 13 экранов. Среди сценариев есть успешный вход и неверный пароль, повтор загрузки дел после сбоя сервера и переход на поиск улики на складе при отказе в доступе к камере. В GitHub Actions тесты запускаются на Android-эмуляторе
+- **HTML-отчёты Kover** сохранены в `Documentation`. Покрытие по строкам составляет **87,7% в `domain`** и **62,9% по ViewModel модуля `presentation`**. 
+---
+
 ## Что находится в репозитории
 
 - [Game](Game/) — Android-проект с модулями приложения, интерфейса, домена и данных. В коде есть русскоязычный KDoc и юнит-тесты, в том числе для сценариев, валидации и DTO-мапперов.
 - [Backend](Backend/) — схема базы данных, функции Supabase и SQL-скрипты для игровых механик.
 - [Documentation](Documentation/) — ТЗ, описание архитектуры и дизайн-системы, диаграммы draw.io и скриншоты приложения на телефоне и планшете. [Основной документ](<Documentation/Основной документ.docx>) · [OpenAPI](Documentation/openapi.yaml) · [Коллекция Postman](Documentation/ColdTrailApi.postman_collection.json)
-- [GitHub Actions](.github/workflows/) — проверки Android-сборки и ktlint, серверные юнит-тесты и проверки API через Postman.
+- [GitHub Actions](.github/workflows/) — проверки Android-сборки и ktlint, запуск UI-тестов на эмуляторе, серверные юнит-тесты и проверки API через Postman.
 - [Figma](https://www.figma.com/design/G4p5PalgXFhdN4fEIbo5ie/ColdTrail?node-id=0-1&p=f&t=Ttel2qHuGJpJ0A3S-0) — макет экранов и компонентов.
+- [Отчёт покрытия domain](<Documentation/отчет kover по domain/index.html>) 
+- [Отчёт покрытия по presentation ViewModel](<Documentation/отчет kover по presentation viewmodels/index.html>)
+
