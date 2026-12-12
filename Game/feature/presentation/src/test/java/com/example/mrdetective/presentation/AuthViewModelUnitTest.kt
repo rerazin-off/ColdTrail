@@ -19,7 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AuthViewModelTest {
+class AuthViewModelUnitTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
