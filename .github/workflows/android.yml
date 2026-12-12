@@ -24,8 +24,10 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > local.properties
-      - name: Install Android compile SDK
-        run: sdkmanager "platforms;android-37.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0'
       - run: ./gradlew ktlintCheck assembleDebug
       - name: Enable KVM
         run: |
