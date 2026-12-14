@@ -4,19 +4,24 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mrdetective.domain.models.Case
 import com.example.mrdetective.presentation.R
 import com.example.mrdetective.presentation.ui.components.AppButton
+import com.example.mrdetective.presentation.ui.components.AppButtonStyle
 import com.example.mrdetective.presentation.ui.components.AppCard
 import com.example.mrdetective.presentation.ui.components.ErrorNotice
 import com.example.mrdetective.presentation.ui.theme.AppShapes
@@ -70,6 +76,31 @@ private fun CasesScreen(
 ) {
     val colors = AppTheme.colors
     var query by rememberSaveable { mutableStateOf("") }
+    if (state is CasesUiState.Error) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+            val headerMaxHeight = (maxHeight - 80.dp).coerceAtLeast(0.dp)
+            Column(Modifier.fillMaxSize()) {
+                CasesHeader(
+                    query = query,
+                    onQueryChange = { query = it },
+                    searchEnabled = false,
+                    modifier = Modifier.heightIn(max = headerMaxHeight).verticalScroll(rememberScrollState()),
+                )
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.widthIn(max = 240.dp)) {
+                        ErrorNotice(
+                            state.message ?: stringResource(R.string.cases_load_error),
+                            onRetry,
+                            R.string.case_archive_error_title,
+                            retryStyle = AppButtonStyle.Accent,
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
     val listState = rememberLazyGridState()
     val term = query.trim()
     val cases = (state as? CasesUiState.Content)?.cases.orEmpty()
@@ -89,43 +120,8 @@ private fun CasesScreen(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (state is CasesUiState.Error) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                ErrorNotice(state.message ?: stringResource(R.string.cases_load_error), onRetry, R.string.case_archive_error_title)
-            }
-        }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Spacer(Modifier.height(28.dp))
-                Text(stringResource(R.string.your_cases), style = MaterialTheme.typography.displayLarge)
-                Text(
-                    stringResource(R.string.cases_intro),
-                    color = colors.text2,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Spacer(Modifier.height(20.dp))
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = state is CasesUiState.Content,
-                    singleLine = true,
-                    shape = AppShapes.control,
-                    label = { Text(stringResource(R.string.case_search)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp)) },
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = colors.surface,
-                            unfocusedContainerColor = colors.surface,
-                            disabledContainerColor = colors.surface,
-                            focusedBorderColor = colors.onAccent,
-                            unfocusedBorderColor = colors.outline,
-                        ),
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.active_cases), color = colors.text2, style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(8.dp))
-            }
+            CasesHeader(query, { query = it }, searchEnabled = state is CasesUiState.Content)
         }
         when (state) {
             CasesUiState.Loading ->
@@ -162,6 +158,47 @@ private fun CasesScreen(
                     items(visibleCases, key = { it.id }) { case -> CaseListCard(case) { onOpen(case.id) } }
                 }
         }
+    }
+}
+
+@Composable
+private fun CasesHeader(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    searchEnabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+    Column(modifier) {
+        Spacer(Modifier.height(28.dp))
+        Text(stringResource(R.string.your_cases), style = MaterialTheme.typography.displayLarge)
+        Text(
+            stringResource(R.string.cases_intro),
+            color = colors.text2,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(20.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = searchEnabled,
+            singleLine = true,
+            shape = AppShapes.control,
+            label = { Text(stringResource(R.string.case_search)) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp)) },
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = colors.surface,
+                    unfocusedContainerColor = colors.surface,
+                    disabledContainerColor = colors.surface,
+                    focusedBorderColor = colors.onAccent,
+                    unfocusedBorderColor = colors.outline,
+                ),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.active_cases), color = colors.text2, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(8.dp))
     }
 }
 

@@ -70,12 +70,13 @@ internal fun ErrorNotice(
     message: String?,
     onRetry: (() -> Unit)? = null,
     @StringRes title: Int = R.string.error_title,
+    retryStyle: AppButtonStyle = AppButtonStyle.Outlined,
 ) {
     if (message == null) return
     var open by rememberSaveable(message) { mutableStateOf(true) }
     if (open) {
         AppErrorDialog(message, { open = false }, onRetry, title)
     } else if (onRetry != null) {
-        AppButton(stringResource(R.string.retry), onRetry, style = AppButtonStyle.Outlined)
+        AppButton(stringResource(R.string.retry), onRetry, style = retryStyle)
     }
 }

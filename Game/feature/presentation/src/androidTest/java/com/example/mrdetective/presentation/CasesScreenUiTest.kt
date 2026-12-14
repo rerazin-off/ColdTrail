@@ -32,12 +32,15 @@ class CasesScreenUiTest {
     }
 
     @Test
-    fun casesScreenShowsServerErrorAndReloadsOnRetry() {
+    fun casesScreenReloadsFromRetryButtonAfterErrorDialogIsClosed() {
         openCases(Result.failure(DomainError.Network(kind = DomainError.Network.Kind.Server)))
 
         val message = composeRule.activity.getString(R.string.network_server)
         waitForText(message)
         composeRule.onNodeWithText(message).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.close)).performClick()
+        composeRule.onNodeWithText(message).assertDoesNotExist()
+
         val retryButton = composeRule.onNodeWithText(composeRule.activity.getString(R.string.retry))
         retryButton.assertIsDisplayed()
 
