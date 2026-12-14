@@ -201,7 +201,9 @@
     <string name="case_load_error">Не удалось загрузить дело.</string>
     <string name="investigation_start_error">Не удалось начать расследование.</string>
     <string name="clue_attachment_label">Улика: %1$s</string>
-    <string name="shorten_message">Сократите сообщение, чтобы прикрепить улику.</string>
+    <string name="shorten_message">Сократите сообщение до %1$d символов с учётом названия улики.</string>
+    <string name="dialogue_message_too_long">Сообщение может содержать не больше %1$d символов.</string>
+    <string name="dialogue_daily_limit">Суточный лимит ответов подозреваемых исчерпан. Попробуйте завтра.</string>
     <string name="message_send_error">Не удалось отправить сообщение.</string>
     <string name="message_pending">Реплика сохранена на телефоне. Она отправится, когда сервер станет доступен.</string>
     <string name="answer_required_length">Введите %1$d знаков ответа.</string>

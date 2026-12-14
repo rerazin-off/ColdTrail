@@ -201,7 +201,9 @@
     <string name="case_load_error">Could not load the case.</string>
     <string name="investigation_start_error">Could not start the investigation.</string>
     <string name="clue_attachment_label">Clue: %1$s</string>
-    <string name="shorten_message">Shorten the message to attach this clue.</string>
+    <string name="shorten_message">Shorten the message to %1$d characters, including the clue title.</string>
+    <string name="dialogue_message_too_long">Your message can contain up to %1$d characters.</string>
+    <string name="dialogue_daily_limit">You have reached the daily limit for suspect replies. Try again tomorrow.</string>
     <string name="message_send_error">Could not send the message.</string>
     <string name="message_pending">Your message was saved on the device. It will be sent when the server is available.</string>
     <string name="answer_required_length">Enter %1$d characters.</string>

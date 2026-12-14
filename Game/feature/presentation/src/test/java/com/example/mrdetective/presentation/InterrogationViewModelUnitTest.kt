@@ -3,6 +3,7 @@ package com.example.mrdetective.presentation
 import androidx.lifecycle.SavedStateHandle
 import com.example.mrdetective.domain.models.Clue
 import com.example.mrdetective.domain.models.DialogueMessage
+import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.models.MessageAuthor
 import com.example.mrdetective.domain.models.Suspect
 import com.example.mrdetective.domain.repositories.DialogueRepository
@@ -56,6 +57,25 @@ class InterrogationViewModelUnitTest {
 
             assertEquals(suspect, viewModel.state.value.suspect)
             assertFalse(viewModel.state.value.historyUnavailable)
+        }
+
+    @Test
+    fun `при исчерпании лимита чат показывает причину и сохраняет вопрос`() =
+        runTest {
+            val question = "А".repeat(300)
+            val feedback = "Суточный лимит исчерпан. Попробуйте завтра."
+            every { strings.get(R.string.dialogue_daily_limit) } returns feedback
+            every { strings.get(R.string.message_send_error) } returns "Не удалось отправить сообщение."
+            coEvery { dialogue.sendMessage(1, 2, question) } returns Result.failure(DomainError.DialogueDailyLimit())
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.updateDraft(question + "Б")
+            viewModel.send()
+            advanceUntilIdle()
+
+            assertEquals(question, viewModel.draft.value)
+            assertEquals(feedback, viewModel.state.value.feedback)
         }
 
     @Test

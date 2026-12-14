@@ -17,6 +17,7 @@ import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
 import com.example.mrdetective.domain.usecases.cases.StartInvestigationUseCase
 import com.example.mrdetective.domain.usecases.dialogue.LoadDialogueHistoryUseCase
+import com.example.mrdetective.domain.usecases.dialogue.MAX_DIALOGUE_MESSAGE_LENGTH
 import com.example.mrdetective.domain.usecases.dialogue.PresentClueToSuspectUseCase
 import com.example.mrdetective.domain.usecases.dialogue.SendSuspectMessageUseCase
 import com.example.mrdetective.domain.usecases.inventory.LoadInventoryUseCase
@@ -358,7 +359,7 @@ internal class InterrogationViewModel
 
         /** Хранит черновик до отправки сообщения. */
         fun updateDraft(text: String) {
-            savedState["draft"] = text.take(1000)
+            savedState["draft"] = text.take(MAX_DIALOGUE_MESSAGE_LENGTH)
         }
 
         /** Загружает найденные улики, которые можно прикрепить в текущем диалоге. */
@@ -398,8 +399,9 @@ internal class InterrogationViewModel
                     val label = strings.get(R.string.clue_attachment_label, clue.title.take(200))
                     if (question.isBlank()) label else "$question\n\n$label"
                 }
-            if (text.length > 1000) {
-                mutableState.value = current.copy(feedback = strings.get(R.string.shorten_message), pendingFeedback = false)
+            if (text.length > MAX_DIALOGUE_MESSAGE_LENGTH) {
+                val message = if (clue == null) R.string.dialogue_message_too_long else R.string.shorten_message
+                mutableState.value = current.copy(feedback = strings.get(message, MAX_DIALOGUE_MESSAGE_LENGTH), pendingFeedback = false)
                 return
             }
             mutableState.value = current.copy(sending = true, feedback = null)

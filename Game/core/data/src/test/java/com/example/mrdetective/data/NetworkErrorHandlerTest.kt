@@ -5,6 +5,7 @@ import com.example.mrdetective.data.network.NoConnectionException
 import com.example.mrdetective.domain.models.DomainError
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
@@ -31,5 +32,22 @@ class NetworkErrorHandlerTest {
             val failure = NetworkErrorHandler.map(HttpException(Response.error<Unit>(code, "".toResponseBody()))) as DomainError.Network
             assertEquals(DomainError.Network.Kind.Timeout, failure.kind)
         }
+    }
+
+    /** Распознаёт суточный лимит диалога по машинному коду в ответе сервера. */
+    @Test
+    fun mapsDialogueDailyLimit() {
+        val body = """{"error":{"code":"daily_limit","message":"Лимит исчерпан"}}"""
+        val response = Response.error<Unit>(429, body.toResponseBody())
+
+        assertTrue(NetworkErrorHandler.map(HttpException(response)) is DomainError.DialogueDailyLimit)
+    }
+
+    /** Сохраняет обычную обработку 429 при отсутствии специального кода. */
+    @Test
+    fun keepsOtherRateLimitsGeneric() {
+        val response = Response.error<Unit>(429, "Too Many Requests".toResponseBody())
+
+        assertTrue(NetworkErrorHandler.map(HttpException(response)) is DomainError.Validation)
     }
 }

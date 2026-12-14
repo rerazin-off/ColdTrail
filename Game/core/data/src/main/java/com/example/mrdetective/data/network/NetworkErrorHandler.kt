@@ -1,6 +1,7 @@
 package com.example.mrdetective.data.network
 
 import com.example.mrdetective.domain.models.DomainError
+import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import java.io.IOException
@@ -33,7 +34,18 @@ object NetworkErrorHandler {
                     404 -> DomainError.NotFound("Запрошенные данные не найдены.")
                     408, 504 -> DomainError.Network(throwable, DomainError.Network.Kind.Timeout)
                     in 500..599 -> DomainError.Network(throwable, DomainError.Network.Kind.Server)
-                    429 -> DomainError.Validation("Превышен лимит запросов. Попробуйте позже.")
+                    429 -> {
+                        val code =
+                            runCatching {
+                                val body = throwable.response()?.errorBody()?.string() ?: return@runCatching null
+                                JsonParser.parseString(body).asJsonObject.getAsJsonObject("error")?.get("code")?.asString
+                            }.getOrNull()
+                        if (code == "daily_limit") {
+                            DomainError.DialogueDailyLimit()
+                        } else {
+                            DomainError.Validation("Превышен лимит запросов. Попробуйте позже.")
+                        }
+                    }
                     else -> DomainError.Unknown(throwable)
                 }
             else -> throwable as? DomainError ?: DomainError.Unknown(throwable)

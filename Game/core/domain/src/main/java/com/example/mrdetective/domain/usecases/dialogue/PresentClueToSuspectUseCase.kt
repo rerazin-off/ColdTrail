@@ -35,7 +35,7 @@ class PresentClueToSuspectUseCase
                     DomainError.Validation("Некорректные идентификаторы"),
                 )
             }
-            if (message.isBlank() || message.length > 1000) {
+            if (message.isBlank() || message.length > MAX_DIALOGUE_MESSAGE_LENGTH) {
                 return Result.failure(DomainError.Validation("Некорректный текст сообщения"))
             }
 

@@ -47,6 +47,9 @@ sealed class DomainError(
         enum class Kind { Offline, Server, Timeout, Connection }
     }
 
+    /** Обозначает исчерпание суточного лимита ответов подозреваемых. */
+    class DialogueDailyLimit : DomainError("Суточный лимит ответов исчерпан")
+
     /** Обозначает операцию, ожидающую синхронизации. */
     class SyncPending : DomainError("Данные ожидают синхронизации")
 

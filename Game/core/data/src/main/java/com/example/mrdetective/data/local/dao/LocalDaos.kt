@@ -368,6 +368,10 @@ interface CaseDao {
     @Query("SELECT * FROM puzzles WHERE caseId = :caseId ORDER BY id")
     suspend fun getByCase(caseId: Int): List<PuzzleEntity>
 
+    /** Удаляет прежние метаданные головоломок перед сохранением свежего списка дела. */
+    @Query("DELETE FROM puzzles WHERE caseId = :caseId")
+    suspend fun deleteByCase(caseId: Int)
+
     /** Добавляет или обновляет переданные записи головоломок. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<PuzzleEntity>)

@@ -13,12 +13,13 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,7 +43,8 @@ class InvestigationViewModelUnitTest {
             coEvery { cases.getCase(1) } returns Result.success(case)
             coEvery { suspects.getSuspects(1) } returns Result.success(emptyList())
             coEvery { progress.getProgress(1) } returns Result.failure(DomainError.NotFound())
-            every { progress.observeCollectedClueIds(1) } returns flowOf(setOf(7, 8))
+            val foundClues = MutableStateFlow(setOf(7, 90))
+            every { progress.observeCollectedClueIds(1) } returns foundClues
 
             val viewModel =
                 InvestigationViewModel(
@@ -56,6 +58,13 @@ class InvestigationViewModelUnitTest {
                     loadNotebook = mockk(),
                     saveNote = mockk(),
                 )
+            advanceUntilIdle()
+
+            assertEquals(2, viewModel.state.value.totalClueCount)
+            assertEquals(1, viewModel.state.value.collectedClueCount)
+            assertTrue(viewModel.state.value.hasRemainingClues)
+
+            foundClues.value = setOf(7, 8, 90)
             advanceUntilIdle()
 
             assertEquals(2, viewModel.state.value.collectedClueCount)

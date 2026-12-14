@@ -92,20 +92,24 @@ class CaseRepositoryImpl
             remoteOrCache(
                 connectivity,
                 cached = {
-                    local.getById(id)?.toDomain()?.copy(
-                        clueIds = clues.getByCase(id).mapTo(mutableSetOf()) { it.id }.takeIf { it.isNotEmpty() },
-                    )
+                    local.getById(id)?.let { cachedCase ->
+                        val cachedClues = clues.getByCase(id)
+                        val cachedPuzzles = puzzles.getByCase(id)
+                        val clueIds = cachedClues.mapTo(mutableSetOf()) { it.id }
+                        cachedCase.toDomain().copy(
+                            clueIds =
+                                cachedPuzzles.collectibleClueIds(clueIds)
+                                    .takeIf { cachedClues.isNotEmpty() || cachedPuzzles.isNotEmpty() },
+                        )
+                    }
                 },
                 remote = {
                     val dto = api.getCase("eq.$id").firstOrNull() ?: throw DomainError.NotFound("Дело не найдено")
                     // При первом открытии загружаем справочные данные дела для игры без сети.
-                    local.upsert(dto.toEntity())
                     val suspectRows = api.getSuspects("eq.$id")
                     val clueRows = offlineApi.getCluesByCase("eq.$id")
                     val puzzleRows = offlineApi.getPuzzlesByCase("eq.$id")
-                    suspects.upsertAll(suspectRows.map { it.toEntity() })
-                    clues.upsertAll(clueRows.map { it.toEntity() })
-                    puzzles.upsertAll(
+                    val casePuzzles =
                         puzzleRows.map {
                             PuzzleEntity(
                                 it.id,
@@ -115,9 +119,15 @@ class CaseRepositoryImpl
                                 it.hint,
                                 it.rewardClueId,
                             )
-                        },
-                    )
-                    dto.toDomain().copy(clueIds = clueRows.mapTo(mutableSetOf()) { it.id })
+                        }
+                    db.withWriteTransaction {
+                        local.upsert(dto.toEntity())
+                        suspects.upsertAll(suspectRows.map { it.toEntity() })
+                        clues.upsertAll(clueRows.map { it.toEntity() })
+                        puzzles.deleteByCase(id)
+                        puzzles.upsertAll(casePuzzles)
+                    }
+                    dto.toDomain().copy(clueIds = casePuzzles.collectibleClueIds(clueRows.mapTo(mutableSetOf()) { it.id }))
                 },
             )
 
@@ -178,3 +188,11 @@ class CaseRepositoryImpl
             }
         }
     }
+
+/** Возвращает уникальные улики дела, которые выдают поддерживаемые головоломки. */
+internal fun List<PuzzleEntity>.collectibleClueIds(caseClueIds: Set<Int>): Set<Int> =
+    asSequence()
+        .filter { it.kind == "morse" || it.kind == "camera" || it.kind == "code" }
+        .mapNotNull { it.rewardClueId }
+        .filter { it in caseClueIds }
+        .toSet()

@@ -18,6 +18,7 @@ import com.example.mrdetective.domain.models.DialogueMessage
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.repositories.AuthRepository
 import com.example.mrdetective.domain.repositories.DialogueRepository
+import com.example.mrdetective.domain.usecases.dialogue.MAX_DIALOGUE_MESSAGE_LENGTH
 import com.google.gson.Gson
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -127,7 +128,7 @@ class DialogueRepositoryImpl
             clueId: Int?,
         ): Result<DialogueMessage> =
             try {
-                require(text.isNotBlank() && text.length <= 1000)
+                require(text.isNotBlank() && text.length <= MAX_DIALOGUE_MESSAGE_LENGTH)
                 val userId = auth.currentUser() ?: throw DomainError.Unauthorized()
                 val investigation = progress.getByCaseForUser(caseId, userId) ?: throw DomainError.NotFound("Сначала начните расследование")
                 val request = NpcChatRequestDto(investigation.id, suspectId, text, clueId)

@@ -8,7 +8,7 @@ package com.example.mrdetective.domain.models
  * @property introduction Вступительный текст дела.
  * @property objective Цель, которую игрок должен выполнить для расследования.
  * @property status Текущее состояние дела или расследования.
- * @property clueIds Идентификаторы всех известных улик дела. `null` означает, что полный список ещё не
+ * @property clueIds Идентификаторы улик, доступных за головоломки дела. `null` означает, что список ещё не
  *   загружен.
  */
 data class Case(

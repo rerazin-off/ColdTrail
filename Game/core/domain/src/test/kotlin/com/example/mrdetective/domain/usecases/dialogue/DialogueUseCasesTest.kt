@@ -41,6 +41,15 @@ class PresentClueToSuspectUseCaseTest {
     private val repository = FakeDialogueRepository()
     private val useCase = PresentClueToSuspectUseCase(repository)
 
+    /** Проверяет максимальную длину сообщения с уликой. */
+    @Test
+    fun `принимает 300 символов и отклоняет 301`() =
+        runTest {
+            assertTrue(useCase(1, 2, 3, "А".repeat(300)).isSuccess)
+            assertValidationError(useCase(1, 2, 3, "А".repeat(301)))
+            assertEquals(1, repository.presentCalls.size)
+        }
+
     /** Проверяет сценарий «предъявляет улику подозреваемому». */
     @Test
     fun `предъявляет улику подозреваемому`() =
@@ -66,6 +75,15 @@ class PresentClueToSuspectUseCaseTest {
 class SendSuspectMessageUseCaseTest {
     private val repository = FakeDialogueRepository()
     private val useCase = SendSuspectMessageUseCase(repository)
+
+    /** Проверяет максимальную длину обычного вопроса. */
+    @Test
+    fun `принимает 300 символов и отклоняет 301`() =
+        runTest {
+            assertTrue(useCase(1, 2, "А".repeat(300)).isSuccess)
+            assertValidationError(useCase(1, 2, "А".repeat(301)))
+            assertEquals(1, repository.sendCalls.size)
+        }
 
     /** Проверяет сценарий «отправляет сообщение подозреваемому». */
     @Test
