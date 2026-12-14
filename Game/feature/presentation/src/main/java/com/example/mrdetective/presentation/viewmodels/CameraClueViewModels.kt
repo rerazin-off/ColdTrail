@@ -362,8 +362,8 @@ internal class CameraClueViewModel
                     observe(challenge)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
-                    mutableState.update { it.copy(captureMessage = strings.get(R.string.photo_save_error)) }
+                } catch (error: Exception) {
+                    mutableState.update { it.copy(captureMessage = error.uiMessage(strings, strings.get(R.string.photo_save_error))) }
                 } finally {
                     mutableState.update { it.copy(capturing = false) }
                 }

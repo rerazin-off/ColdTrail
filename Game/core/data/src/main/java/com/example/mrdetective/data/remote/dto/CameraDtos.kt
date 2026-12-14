@@ -32,7 +32,7 @@ data class CameraChallengeDto(
  */
 data class CameraCaptureDto(
     @SerializedName("p_investigation") val investigationId: Int,
-    @SerializedName("puzzleId") val puzzleId: Int,
-    @SerializedName("clueId") val clueId: Int,
-    @SerializedName("filePath") val filePath: String,
+    @SerializedName(value = "puzzleId", alternate = ["b"]) val puzzleId: Int,
+    @SerializedName(value = "clueId", alternate = ["c"]) val clueId: Int,
+    @SerializedName(value = "filePath", alternate = ["d"]) val filePath: String,
 )

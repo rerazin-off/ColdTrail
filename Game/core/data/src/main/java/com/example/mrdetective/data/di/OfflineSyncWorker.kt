@@ -22,6 +22,7 @@ import com.example.mrdetective.data.remote.dto.InvestigationInsertDto
 import com.example.mrdetective.data.remote.dto.NoteInsertDto
 import com.example.mrdetective.data.remote.dto.NpcChatRequestDto
 import com.example.mrdetective.data.repository.cacheMorseChallenges
+import com.example.mrdetective.data.repository.confirmCameraCapture
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.repositories.AuthRepository
 import dagger.hilt.EntryPoint
@@ -226,18 +227,7 @@ class OfflineSyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                                     db.syncQueueDao().remove(op.id)
                                     continue
                                 }
-                                val parameters = mapOf("p_investigation" to request.investigationId, "p_puzzle" to request.puzzleId)
-                                val reward =
-                                    if (file == null) {
-                                        api.completeSceneCameraPuzzle(parameters + ("p_selected_clue" to request.clueId))
-                                    } else {
-                                        api.uploadPhoto(
-                                            "clue-photos",
-                                            "$userId/${request.clueId}.jpg",
-                                            file.readBytes().toRequestBody("image/jpeg".toMediaType()),
-                                        ).close()
-                                        api.completeCameraPuzzle(parameters)
-                                    }
+                                val reward = api.confirmCameraCapture(userId, request, file)
                                 val now = System.currentTimeMillis().toString()
                                 db.withWriteTransaction {
                                     db.investigationDao().markPuzzleSolved(

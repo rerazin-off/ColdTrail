@@ -308,7 +308,7 @@ interface CaseDao {
     @Query(
         """
         SELECT CASE
-            WHEN EXISTS (SELECT 1 FROM solved_puzzles WHERE investigationId = :investigationId AND puzzleId = :puzzleId) THEN 2
+            WHEN EXISTS (SELECT 1 FROM collected_clues WHERE investigationId = :investigationId AND clueId = :clueId) THEN 2
             WHEN EXISTS (SELECT 1 FROM sync_queue WHERE entityType = 'camera_capture' AND entityId = :key) THEN 1
             ELSE 0
         END
@@ -316,7 +316,7 @@ interface CaseDao {
     )
     fun observeCameraCapture(
         investigationId: Int,
-        puzzleId: Int,
+        clueId: Int,
         key: String,
     ): Flow<Int>
 
