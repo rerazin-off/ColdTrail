@@ -13,9 +13,9 @@ import com.google.gson.annotations.SerializedName
  * @property updatedAt Время последнего обновления записи.
  */
 data class NoteDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("investigation_id") val investigationId: Int,
-    val text: String,
+    @SerializedName("text") val text: String,
     @SerializedName("create_at") val createdAt: String,
     @SerializedName("update_at") val updatedAt: String,
 )
@@ -30,6 +30,6 @@ data class NoteDto(
  */
 data class NoteInsertDto(
     @SerializedName("investigation_id") val investigationId: Int,
-    val text: String,
+    @SerializedName("text") val text: String,
     @SerializedName("client_id") val clientId: String? = null,
 )

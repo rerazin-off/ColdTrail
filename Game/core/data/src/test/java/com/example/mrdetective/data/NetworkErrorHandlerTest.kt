@@ -3,6 +3,7 @@ package com.example.mrdetective.data
 import com.example.mrdetective.data.network.NetworkErrorHandler
 import com.example.mrdetective.data.network.NoConnectionException
 import com.example.mrdetective.domain.models.DomainError
+import com.google.gson.stream.MalformedJsonException
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,6 +14,14 @@ import java.net.SocketTimeoutException
 
 /** Проверяет классификацию ошибок соединения и сервера. */
 class NetworkErrorHandlerTest {
+    /** Отличает ошибку формата ответа от обрыва соединения. */
+    @Test
+    fun mapsMalformedResponse() {
+        val failure = NetworkErrorHandler.map(MalformedJsonException("Некорректный JSON"))
+
+        assertTrue(failure is DomainError.InvalidServerResponse)
+    }
+
     /** Проверяет, что отсутствие сети отличается от сбоя сервера. */
     @Test
     fun distinguishesDisconnectedDevicesFromServerErrors() {

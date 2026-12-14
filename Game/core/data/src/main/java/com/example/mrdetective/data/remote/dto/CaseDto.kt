@@ -12,9 +12,9 @@ import com.google.gson.annotations.SerializedName
  * @property createdAt Время создания записи.
  */
 data class CaseDto(
-    val id: Int,
-    val title: String,
-    val introduction: String,
-    val difficulty: Int,
+    @SerializedName("id") val id: Int,
+    @SerializedName("title") val title: String,
+    @SerializedName("introduction") val introduction: String,
+    @SerializedName("difficulty") val difficulty: Int,
     @SerializedName("create_at") val createdAt: String? = null,
 )

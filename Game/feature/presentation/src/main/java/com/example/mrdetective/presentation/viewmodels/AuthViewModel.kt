@@ -111,7 +111,7 @@ class AuthViewModel
                                     } else {
                                         strings.get(R.string.credentials_error)
                                     }
-                                else -> strings.get(R.string.request_error)
+                                else -> error.uiMessage(strings, strings.get(R.string.request_error))
                             }
                         AuthUiState(checkingSession = false, message = message)
                     }

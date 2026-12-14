@@ -21,10 +21,10 @@ data class InvestigationInsertDto(
  * @property startedAt Время начала расследования.
  */
 data class InvestigationDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("user_id") val userId: String,
     @SerializedName("case_id") val caseId: Int,
-    val status: String,
+    @SerializedName("status") val status: String,
     @SerializedName("start_at") val startedAt: String,
 )
 
@@ -39,11 +39,11 @@ data class InvestigationDto(
  * @property rewardClueId Идентификатор улики, выдаваемой за головоломку.
  */
 data class PuzzleDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("case_id") val caseId: Int,
-    val kind: String,
-    val title: String,
-    val hint: String?,
+    @SerializedName("kind") val kind: String,
+    @SerializedName("title") val title: String,
+    @SerializedName("hint") val hint: String?,
     @SerializedName("reward_clue") val rewardClueId: Int?,
 )
 
@@ -73,12 +73,12 @@ data class CheckPuzzleDto(
  * @property rewardClaimed Уже ли получена улика за головоломку.
  */
 data class MorseChallengeDto(
-    val id: Int,
-    val title: String,
-    val hint: String?,
-    val signal: String,
+    @SerializedName("id") val id: Int,
+    @SerializedName("title") val title: String,
+    @SerializedName("hint") val hint: String?,
+    @SerializedName("signal") val signal: String,
     @SerializedName("reward_clue") val rewardClueId: Int,
-    val solved: Boolean,
+    @SerializedName("solved") val solved: Boolean,
     @SerializedName("reward_claimed") val rewardClaimed: Boolean,
 )
 
@@ -94,7 +94,7 @@ data class MorseChallengeDto(
 data class NpcChatRequestDto(
     @SerializedName("investigation_id") val investigationId: Int,
     @SerializedName("suspect_id") val suspectId: Int,
-    val text: String,
+    @SerializedName("text") val text: String,
     @SerializedName("clue_id") val clueId: Int? = null,
 )
 
@@ -105,7 +105,7 @@ data class NpcChatRequestDto(
  * @property messageId Серверный идентификатор реплики подозреваемого.
  */
 data class NpcChatResponseDto(
-    val reply: String,
+    @SerializedName("reply") val reply: String,
     @SerializedName("message_id") val messageId: Int,
 )
 
@@ -134,9 +134,9 @@ data class AccusationRequestDto(
  * @property culpritTruth Объяснение роли настоящего виновника, если оно доступно.
  */
 data class AccusationResponseDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("is_correct") val isCorrect: Boolean,
-    val explanation: String,
+    @SerializedName("explanation") val explanation: String,
     @SerializedName("suspect_id") val suspectId: Int? = null,
     @SerializedName("culprit_id") val culpritId: Int? = null,
     @SerializedName("selected_truth") val selectedTruth: String? = null,

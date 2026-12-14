@@ -13,10 +13,10 @@ import com.google.gson.annotations.SerializedName
  * @property createdAt Время создания записи.
  */
 data class SuspectDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("case_id") val caseId: Int,
-    val name: String,
-    val profile: String,
-    val photo: String? = null,
+    @SerializedName("name") val name: String,
+    @SerializedName("profile") val profile: String,
+    @SerializedName("photo") val photo: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
 )

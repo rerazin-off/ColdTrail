@@ -1,7 +1,9 @@
 package com.example.mrdetective.data.network
 
 import com.example.mrdetective.domain.models.DomainError
+import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
+import com.google.gson.stream.MalformedJsonException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import java.io.IOException
@@ -26,6 +28,7 @@ object NetworkErrorHandler {
             is CancellationException -> throw throwable
             is NoConnectionException -> DomainError.Network(throwable, DomainError.Network.Kind.Offline)
             is SocketTimeoutException -> DomainError.Network(throwable, DomainError.Network.Kind.Timeout)
+            is JsonParseException, is MalformedJsonException -> DomainError.InvalidServerResponse(throwable)
             is IOException -> DomainError.Network(throwable)
             is HttpException ->
                 when (throwable.code()) {

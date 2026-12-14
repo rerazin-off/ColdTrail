@@ -33,7 +33,11 @@
     <string name="clue_in_frame">Clue in frame</string>
     <string name="saving_photo">Saving the photo…</string>
     <string name="take_photo">Take a photo</string>
-    <string name="error_title">Something went wrong</string>
+    <string name="error_title">Action interrupted</string>
+    <string name="case_archive_error_title">Case archive unavailable</string>
+    <string name="registration_error_title">Registration interrupted</string>
+    <string name="login_error_title">Sign-in failed</string>
+    <string name="interrogation_error_title">Interrogation paused</string>
     <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="your_cases">Your cases</string>
@@ -177,7 +181,7 @@
     <string name="sync_start_error">Could not start syncing.</string>
     <string name="puzzle_not_ready">This puzzle is currently unavailable.</string>
     <string name="puzzles_load_error">Could not load the puzzles.</string>
-    <string name="cases_load_error">Could not load the cases.</string>
+    <string name="cases_load_error">Could not open the investigations list. Tap Retry to request the cases again.</string>
     <string name="verdict_load_error">Could not load the investigation result.</string>
     <string name="investigation_not_started">Start the investigation first.</string>
     <string name="accusation_load_error">Could not open the accusation.</string>
@@ -195,6 +199,7 @@
     <string name="statistics_load_error">Could not load your statistics.</string>
     <string name="network_offline">No internet connection. Check your network and try again.</string>
     <string name="network_server">The server is temporarily unavailable. Try again later.</string>
+    <string name="invalid_server_response">Could not read the server response. Try again. If the problem persists, check for an app update.</string>
     <string name="network_connection">Could not reach the server. Check your connection and try again.</string>
     <string name="sync_pending">Your data was saved on the device. Syncing will resume when you are online.</string>
     <string name="session_unavailable">Your session is unavailable. Sign in again.</string>

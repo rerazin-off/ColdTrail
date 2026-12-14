@@ -47,6 +47,9 @@ sealed class DomainError(
         enum class Kind { Offline, Server, Timeout, Connection }
     }
 
+    /** Обозначает ответ сервера, который не удалось прочитать. */
+    class InvalidServerResponse(cause: Throwable) : DomainError("Не удалось прочитать ответ сервера", cause)
+
     /** Обозначает исчерпание суточного лимита ответов подозреваемых. */
     class DialogueDailyLimit : DomainError("Суточный лимит ответов исчерпан")
 

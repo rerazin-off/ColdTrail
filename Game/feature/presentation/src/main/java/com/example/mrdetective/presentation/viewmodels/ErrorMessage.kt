@@ -15,6 +15,7 @@ internal fun Throwable.uiMessage(
                 DomainError.Network.Kind.Timeout -> strings.get(R.string.network_timeout)
                 DomainError.Network.Kind.Connection -> strings.get(R.string.network_connection)
             }
+        is DomainError.InvalidServerResponse -> strings.get(R.string.invalid_server_response)
         is DomainError.DialogueDailyLimit -> strings.get(R.string.dialogue_daily_limit)
         is DomainError.SyncPending -> strings.get(R.string.sync_pending)
         is DomainError.Unauthorized -> strings.get(R.string.session_unavailable)

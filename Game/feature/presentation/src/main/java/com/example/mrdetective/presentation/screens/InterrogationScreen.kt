@@ -146,7 +146,11 @@ internal fun InterrogationScreen(
                 Modifier.padding(bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                ErrorNotice(state.feedback, if (state.pendingFeedback) viewModel::retryPendingMessage else viewModel::send)
+                ErrorNotice(
+                    state.feedback,
+                    if (state.pendingFeedback) viewModel::retryPendingMessage else viewModel::send,
+                    R.string.interrogation_error_title,
+                )
                 if (attachment == null && !compact) {
                     Text(stringResource(R.string.attach_hint), style = MaterialTheme.typography.bodySmall, color = colors.text2)
                 }

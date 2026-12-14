@@ -33,7 +33,11 @@
     <string name="clue_in_frame">Улика в кадре</string>
     <string name="saving_photo">Сохраняем снимок…</string>
     <string name="take_photo">Сфотографировать</string>
-    <string name="error_title">Что-то пошло не так</string>
+    <string name="error_title">Действие прервано</string>
+    <string name="case_archive_error_title">Архив дел недоступен</string>
+    <string name="registration_error_title">Регистрация приостановлена</string>
+    <string name="login_error_title">Не удалось войти</string>
+    <string name="interrogation_error_title">Допрос приостановлен</string>
     <string name="close">Закрыть</string>
     <string name="retry">Повторить</string>
     <string name="your_cases">Ваши дела</string>
@@ -177,7 +181,7 @@
     <string name="sync_start_error">Не удалось запустить синхронизацию.</string>
     <string name="puzzle_not_ready">Эта загадка пока недоступна.</string>
     <string name="puzzles_load_error">Не удалось загрузить загадки.</string>
-    <string name="cases_load_error">Не удалось загрузить дела.</string>
+    <string name="cases_load_error">Не удалось открыть список расследований. Нажмите «Повторить», чтобы запросить дела снова.</string>
     <string name="verdict_load_error">Не удалось загрузить итог расследования.</string>
     <string name="investigation_not_started">Сначала начните расследование.</string>
     <string name="accusation_load_error">Не удалось открыть обвинение.</string>
@@ -195,6 +199,7 @@
     <string name="statistics_load_error">Не удалось загрузить статистику.</string>
     <string name="network_offline">Нет подключения к интернету. Проверьте сеть и повторите.</string>
     <string name="network_server">Сервер временно недоступен. Попробуйте ещё раз позже.</string>
+    <string name="invalid_server_response">Приложение не смогло прочитать ответ сервера. Повторите запрос. Если ошибка останется, проверьте, есть ли новая версия приложения.</string>
     <string name="network_connection">Не удалось связаться с сервером. Проверьте подключение и повторите.</string>
     <string name="sync_pending">Данные сохранены на телефоне. Синхронизация продолжится при подключении к интернету.</string>
     <string name="session_unavailable">Сеанс недоступен. Войдите в аккаунт повторно.</string>

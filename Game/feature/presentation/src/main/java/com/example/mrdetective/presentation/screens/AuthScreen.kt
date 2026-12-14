@@ -102,7 +102,12 @@ internal fun AuthScreen(
                         )
                     }
                     state.message?.let {
-                        AppErrorDialog(it, onClose = onClearMessage, onRetry = { onSubmit(email, password, register) })
+                        AppErrorDialog(
+                            it,
+                            onClose = onClearMessage,
+                            onRetry = { onSubmit(email, password, register) },
+                            title = if (register) R.string.registration_error_title else R.string.login_error_title,
+                        )
                     }
                     AppButton(
                         text =

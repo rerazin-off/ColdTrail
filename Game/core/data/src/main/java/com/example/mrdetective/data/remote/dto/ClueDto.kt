@@ -13,10 +13,10 @@ import com.google.gson.annotations.SerializedName
  * @property createdAt Время создания записи.
  */
 data class ClueDto(
-    val id: Int,
+    @SerializedName("id") val id: Int,
     @SerializedName("case_id") val caseId: Int,
-    val title: String,
-    val description: String,
-    val image: String?,
+    @SerializedName("title") val title: String,
+    @SerializedName("description") val description: String,
+    @SerializedName("image") val image: String?,
     @SerializedName("create_at") val createdAt: String? = null,
 )

@@ -133,10 +133,13 @@ internal fun ProfileScreen(
         if (auth.message != null) {
             ErrorNotice(auth.message, onSignOut)
         } else {
-            ErrorNotice(nicknameError ?: (statisticsState as? ProfileStatisticsState.Error)?.message) {
-                viewModel.loadNickname()
-                viewModel.load()
-            }
+            ErrorNotice(
+                nicknameError ?: (statisticsState as? ProfileStatisticsState.Error)?.message,
+                onRetry = {
+                    viewModel.loadNickname()
+                    viewModel.load()
+                },
+            )
         }
         Text(stringResource(R.string.profile_progress), style = MaterialTheme.typography.bodySmall, color = colors.text2)
         Spacer(Modifier.height(32.dp))

@@ -46,6 +46,7 @@ import com.example.mrdetective.domain.models.Case
 import com.example.mrdetective.presentation.R
 import com.example.mrdetective.presentation.ui.components.AppButton
 import com.example.mrdetective.presentation.ui.components.AppCard
+import com.example.mrdetective.presentation.ui.components.ErrorNotice
 import com.example.mrdetective.presentation.ui.theme.AppShapes
 import com.example.mrdetective.presentation.ui.theme.AppTheme
 import com.example.mrdetective.presentation.ui.theme.AppWindow
@@ -90,7 +91,7 @@ private fun CasesScreen(
     ) {
         if (state is CasesUiState.Error) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                ScreenRetry(state.message ?: stringResource(R.string.cases_load_error), onRetry)
+                ErrorNotice(state.message ?: stringResource(R.string.cases_load_error), onRetry, R.string.case_archive_error_title)
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {

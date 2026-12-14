@@ -5,6 +5,7 @@ import com.example.mrdetective.data.remote.dto.ClueDto
 import com.example.mrdetective.data.remote.dto.NoteDto
 import com.example.mrdetective.data.remote.dto.NoteInsertDto
 import com.example.mrdetective.data.remote.dto.SuspectDto
+import com.google.gson.annotations.SerializedName
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -17,7 +18,9 @@ import retrofit2.http.Query
  *
  * @property nickname Никнейм игрока, указанный в профиле.
  */
-data class ProfileNicknameDto(val nickname: String)
+data class ProfileNicknameDto(
+    @SerializedName("nickname") val nickname: String,
+)
 
 /** Интерфейс Retrofit для чтения публичных данных и работы с заметками расследований. */
 interface SupabaseRestApi {

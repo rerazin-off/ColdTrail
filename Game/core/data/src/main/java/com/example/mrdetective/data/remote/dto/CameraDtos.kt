@@ -13,11 +13,11 @@ import com.google.gson.annotations.SerializedName
  * @property rewardClaimed Уже ли получена улика за головоломку.
  */
 data class CameraChallengeDto(
-    val id: Int,
-    val title: String,
-    val hint: String?,
+    @SerializedName("id") val id: Int,
+    @SerializedName("title") val title: String,
+    @SerializedName("hint") val hint: String?,
     @SerializedName("reward_clue") val rewardClueId: Int,
-    val solved: Boolean,
+    @SerializedName("solved") val solved: Boolean,
     @SerializedName("reward_claimed") val rewardClaimed: Boolean,
 )
 
@@ -32,7 +32,7 @@ data class CameraChallengeDto(
  */
 data class CameraCaptureDto(
     @SerializedName("p_investigation") val investigationId: Int,
-    val puzzleId: Int,
-    val clueId: Int,
-    val filePath: String,
+    @SerializedName("puzzleId") val puzzleId: Int,
+    @SerializedName("clueId") val clueId: Int,
+    @SerializedName("filePath") val filePath: String,
 )
