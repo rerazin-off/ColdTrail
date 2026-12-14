@@ -8,7 +8,10 @@ import com.google.gson.annotations.SerializedName
  * @property email Адрес электронной почты игрока.
  * @property password Пароль, введённый игроком.
  */
-data class AuthRequestDto(val email: String, val password: String)
+data class AuthRequestDto(
+    @SerializedName("email") val email: String,
+    @SerializedName("password") val password: String,
+)
 
 /**
  * Данные аккаунта, отправляемые при регистрации.
@@ -18,8 +21,8 @@ data class AuthRequestDto(val email: String, val password: String)
  * @property metadata Дополнительные данные при регистрации, например никнейм.
  */
 data class SignUpRequestDto(
-    val email: String,
-    val password: String,
+    @SerializedName("email") val email: String,
+    @SerializedName("password") val password: String,
     @SerializedName("data") val metadata: Map<String, String> = emptyMap(),
 )
 
@@ -29,7 +32,10 @@ data class SignUpRequestDto(
  * @property id Идентификатор пользователя.
  * @property email Адрес электронной почты игрока.
  */
-data class AuthUserDto(val id: String, val email: String? = null)
+data class AuthUserDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("email") val email: String? = null,
+)
 
 /**
  * Ответ авторизации с данными пользователя и выданными токенами сессии.
@@ -43,5 +49,5 @@ data class AuthResponseDto(
     @SerializedName("access_token") val accessToken: String? = null,
     @SerializedName("refresh_token") val refreshToken: String? = null,
     @SerializedName("user") val user: AuthUserDto? = null,
-    val id: String? = null,
+    @SerializedName("id") val id: String? = null,
 )
