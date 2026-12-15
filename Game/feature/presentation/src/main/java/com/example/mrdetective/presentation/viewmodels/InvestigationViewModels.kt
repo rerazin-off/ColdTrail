@@ -11,10 +11,11 @@ import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.models.MessageAuthor
 import com.example.mrdetective.domain.models.Note
 import com.example.mrdetective.domain.models.Suspect
-import com.example.mrdetective.domain.repositories.CaseRepository
-import com.example.mrdetective.domain.repositories.ProgressRepository
+import com.example.mrdetective.domain.usecases.cases.LoadCaseDetailsUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
+import com.example.mrdetective.domain.usecases.cases.ObserveCollectedCluesUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.cases.StartInvestigationUseCase
 import com.example.mrdetective.domain.usecases.dialogue.LoadDialogueHistoryUseCase
 import com.example.mrdetective.domain.usecases.dialogue.MAX_DIALOGUE_MESSAGE_LENGTH
@@ -86,11 +87,11 @@ internal data class InvestigationState(
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
  * @param savedState Аргументы маршрута и данные экрана, переживающие его пересоздание.
- * @param cases Репозиторий для загрузки сведений о деле.
+ * @param loadCaseDetails Загружает сведения о деле.
  * @param loadSuspects Сценарий загрузки подозреваемых указанного дела.
  * @param startInvestigation Сценарий запуска расследования по выбранному делу.
  * @param restoreProgress Сценарий восстановления расследования текущего игрока.
- * @param progressRepository Репозиторий состояния расследования и найденных улик.
+ * @param observeCollectedClues Отслеживает найденные улики.
  * @param loadNotebook Сценарий загрузки последней сохранённой заметки.
  * @param saveNote Сценарий проверки и сохранения текста заметки.
  */
@@ -100,11 +101,11 @@ internal class InvestigationViewModel
     constructor(
         private val strings: UiStrings,
         private val savedState: SavedStateHandle,
-        private val cases: CaseRepository,
+        private val loadCaseDetails: LoadCaseDetailsUseCase,
         private val loadSuspects: LoadSuspectsUseCase,
         private val startInvestigation: StartInvestigationUseCase,
         private val restoreProgress: RestoreInvestigationProgressUseCase,
-        private val progressRepository: ProgressRepository,
+        private val observeCollectedClues: ObserveCollectedCluesUseCase,
         private val loadNotebook: LoadNotebookUseCase,
         private val saveNote: SaveNoteUseCase,
     ) : ViewModel() {
@@ -122,7 +123,7 @@ internal class InvestigationViewModel
 
         init {
             viewModelScope.launch {
-                progressRepository.observeCollectedClueIds(caseId).collect { clueIds ->
+                observeCollectedClues(caseId).collect { clueIds ->
                     mutableState.update { it.copy(collectedClueIds = clueIds) }
                 }
             }
@@ -134,7 +135,7 @@ internal class InvestigationViewModel
             viewModelScope.launch {
                 val previous = state.value
                 mutableState.value = previous.copy(loading = true, error = null)
-                val caseResult = cases.getCase(caseId)
+                val caseResult = loadCaseDetails(caseId)
                 val case = caseResult.valueOrThrowCancellation()
                 if (case == null) {
                     val message =
@@ -300,7 +301,7 @@ internal sealed interface CluePickerState {
  * @param presentClue Сценарий отправки улики подозреваемому.
  * @param restoreProgress Сценарий восстановления расследования текущего игрока.
  * @param loadInventory Сценарий чтения инвентаря расследования.
- * @param progressRepository Репозиторий состояния расследования и найденных улик.
+ * @param scheduleSync Запускает фоновую синхронизацию.
  */
 @HiltViewModel
 internal class InterrogationViewModel
@@ -314,7 +315,7 @@ internal class InterrogationViewModel
         private val presentClue: PresentClueToSuspectUseCase,
         private val restoreProgress: RestoreInvestigationProgressUseCase,
         private val loadInventory: LoadInventoryUseCase,
-        private val progressRepository: ProgressRepository,
+        private val scheduleSync: ScheduleProgressSyncUseCase,
     ) : ViewModel() {
         private val route = savedState.toRoute<InterrogationRoute>()
         val draft = savedState.getStateFlow("draft", "")
@@ -444,7 +445,7 @@ internal class InterrogationViewModel
         /** Повторяет отправку сообщения, которое осталось в очереди после сбоя. */
         fun retryPendingMessage() {
             viewModelScope.launch {
-                val result = progressRepository.syncProgress()
+                val result = scheduleSync()
                 mutableState.update {
                     it.copy(
                         feedback = result.exceptionOrNull()?.uiMessage(strings, strings.get(R.string.sync_start_error)),

@@ -7,7 +7,7 @@ import androidx.navigation.toRoute
 import com.example.mrdetective.domain.models.Accusation
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.models.Suspect
-import com.example.mrdetective.domain.repositories.AccusationRepository
+import com.example.mrdetective.domain.usecases.accusation.LoadAccusationResultUseCase
 import com.example.mrdetective.domain.usecases.accusation.SubmitAccusationUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
@@ -121,7 +121,7 @@ internal data class AccusationState(
  * @param loadSuspects Сценарий загрузки подозреваемых указанного дела.
  * @param restoreProgress Сценарий восстановления расследования текущего игрока.
  * @param submitAccusation Сценарий отправки обвинения и получения вердикта.
- * @param accusations Репозиторий для чтения сохранённого вердикта.
+ * @param loadResult Загружает сохранённый вердикт.
  */
 @HiltViewModel
 internal class AccusationViewModel
@@ -132,7 +132,7 @@ internal class AccusationViewModel
         private val loadSuspects: LoadSuspectsUseCase,
         private val restoreProgress: RestoreInvestigationProgressUseCase,
         private val submitAccusation: SubmitAccusationUseCase,
-        private val accusations: AccusationRepository,
+        private val loadResult: LoadAccusationResultUseCase,
     ) : ViewModel() {
         private val caseId = savedState.toRoute<AccusationRoute>().caseId
         private val mutableState = MutableStateFlow(AccusationState())
@@ -157,7 +157,7 @@ internal class AccusationViewModel
                             suspects = loadSuspects(caseId).getOrThrow()
                             val progress = restoreProgress(caseId).getOrThrow()
                             closed = progress.status in setOf("solved", "failed", "closed")
-                            val result = if (closed) accusations.getResult(caseId).getOrThrow() else null
+                            val result = if (closed) loadResult(caseId).getOrThrow() else null
                             AccusationState(loading = false, suspects = suspects, result = result, closed = closed)
                         } catch (error: CancellationException) {
                             throw error

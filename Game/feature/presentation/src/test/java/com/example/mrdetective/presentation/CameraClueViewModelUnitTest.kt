@@ -3,6 +3,9 @@ package com.example.mrdetective.presentation
 import androidx.lifecycle.SavedStateHandle
 import com.example.mrdetective.domain.models.CameraChallenge
 import com.example.mrdetective.domain.repositories.CameraChallengeRepository
+import com.example.mrdetective.domain.usecases.clues.LoadCameraChallengesUseCase
+import com.example.mrdetective.domain.usecases.clues.ObserveCameraSubmissionUseCase
+import com.example.mrdetective.domain.usecases.clues.SubmitCameraPhotoUseCase
 import com.example.mrdetective.presentation.ui.CameraClueViewModel
 import com.example.mrdetective.presentation.ui.UiStrings
 import io.mockk.coEvery
@@ -54,12 +57,15 @@ class CameraClueViewModelUnitTest {
                 CameraClueViewModel(
                     strings = strings,
                     savedState = SavedStateHandle(mapOf("caseId" to 1, "puzzleId" to 2)),
-                    repository = repository,
+                    loadCameraChallenges = LoadCameraChallengesUseCase(repository),
+                    submitCameraPhoto = SubmitCameraPhotoUseCase(repository),
+                    observeCameraSubmission = ObserveCameraSubmissionUseCase(repository),
                     camera = mockk(),
                     captureClue = mockk(),
-                    scene = mockk(),
+                    loadSceneDecoys = mockk(),
+                    submitSceneClue = mockk(),
                     inspectScene = mockk(),
-                    progress = mockk(),
+                    scheduleSync = mockk(),
                 )
             advanceUntilIdle()
 

@@ -2,6 +2,8 @@ package com.example.mrdetective.presentation
 
 import androidx.lifecycle.viewModelScope
 import com.example.mrdetective.domain.hardware.CameraPreferences
+import com.example.mrdetective.domain.usecases.device.ObserveCameraPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.SetCameraPreferenceUseCase
 import com.example.mrdetective.presentation.ui.CameraSettingsViewModel
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -29,7 +31,8 @@ class CameraSettingsViewModelUnitTest {
             val cameraEnabled = MutableStateFlow<Boolean?>(true)
             every { preferences.cameraEnabled } returns cameraEnabled
             coEvery { preferences.setCameraEnabled(false) } coAnswers { cameraEnabled.value = false }
-            val viewModel = CameraSettingsViewModel(mockk(), preferences)
+            val viewModel =
+                CameraSettingsViewModel(mockk(), ObserveCameraPreferenceUseCase(preferences), SetCameraPreferenceUseCase(preferences))
 
             try {
                 advanceUntilIdle()

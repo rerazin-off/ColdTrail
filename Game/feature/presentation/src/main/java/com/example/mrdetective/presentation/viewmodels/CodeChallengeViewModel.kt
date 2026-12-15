@@ -7,10 +7,10 @@ import androidx.navigation.toRoute
 import com.example.mrdetective.domain.models.Clue
 import com.example.mrdetective.domain.models.CodeChallenge
 import com.example.mrdetective.domain.models.DomainError
-import com.example.mrdetective.domain.repositories.CodeChallengeRepository
-import com.example.mrdetective.domain.repositories.ProgressRepository
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.inventory.LoadInventoryUseCase
 import com.example.mrdetective.domain.usecases.puzzles.CODE_CHALLENGE_LENGTH
+import com.example.mrdetective.domain.usecases.puzzles.LoadCodeChallengesUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayCodeChallengeUseCase
 import com.example.mrdetective.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,10 +65,10 @@ internal data class CodeChallengeState(
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
  * @param savedState Аргументы маршрута и данные экрана, переживающие его пересоздание.
- * @param challenges Источник числовых головоломок выбранного дела.
+ * @param loadChallenges Загружает цифровые головоломки дела.
  * @param playCode Сценарий проверки формата и отправки числового ответа.
  * @param loadInventory Сценарий чтения инвентаря расследования.
- * @param progress Репозиторий прогресса, через который запрашивается синхронизация.
+ * @param scheduleSync Запускает фоновую синхронизацию.
  */
 @HiltViewModel
 internal class CodeChallengeViewModel
@@ -76,10 +76,10 @@ internal class CodeChallengeViewModel
     constructor(
         private val strings: UiStrings,
         private val savedState: SavedStateHandle,
-        private val challenges: CodeChallengeRepository,
+        private val loadChallenges: LoadCodeChallengesUseCase,
         private val playCode: PlayCodeChallengeUseCase,
         private val loadInventory: LoadInventoryUseCase,
-        private val progress: ProgressRepository,
+        private val scheduleSync: ScheduleProgressSyncUseCase,
     ) : ViewModel() {
         private val route = savedState.toRoute<CodeChallengeRoute>()
         private val mutableState = MutableStateFlow(CodeChallengeState())
@@ -97,7 +97,7 @@ internal class CodeChallengeViewModel
             mutableState.value = CodeChallengeState()
             loadJob =
                 viewModelScope.launch {
-                    challenges.load(route.caseId).fold(
+                    loadChallenges(route.caseId).fold(
                         { available ->
                             val puzzle = available.puzzles.firstOrNull { it.id == route.puzzleId && (it.solved || !it.rewardClaimed) }
                             val solved = puzzle?.solved == true
@@ -187,7 +187,7 @@ internal class CodeChallengeViewModel
         /** Повторно запрашивает синхронизацию и обновляет состояние числовой головоломки. */
         fun retrySync() {
             viewModelScope.launch {
-                val result = progress.syncProgress()
+                val result = scheduleSync()
                 mutableState.update {
                     it.copy(
                         answerError = result.exceptionOrNull()?.uiMessage(strings, strings.get(R.string.sync_start_error)),

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.mrdetective.domain.models.MorseChallenge
 import com.example.mrdetective.domain.models.MorseChallenges
 import com.example.mrdetective.domain.repositories.MorseChallengeRepository
+import com.example.mrdetective.domain.usecases.puzzles.LoadMorseChallengesUseCase
 import com.example.mrdetective.presentation.ui.MorseChallengeViewModel
 import com.example.mrdetective.presentation.ui.UiStrings
 import io.mockk.coEvery
@@ -51,10 +52,10 @@ class MorseChallengeViewModelUnitTest {
                 MorseChallengeViewModel(
                     strings = strings,
                     savedState = SavedStateHandle(mapOf("caseId" to 1, "puzzleId" to 2)),
-                    challenges = repository,
+                    loadChallenges = LoadMorseChallengesUseCase(repository),
                     playPuzzle = mockk(),
                     loadInventory = mockk(),
-                    progress = mockk(),
+                    scheduleSync = mockk(),
                 )
             advanceUntilIdle()
 

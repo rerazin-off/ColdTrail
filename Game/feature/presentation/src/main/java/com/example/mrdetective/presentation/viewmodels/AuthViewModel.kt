@@ -3,8 +3,9 @@ package com.example.mrdetective.presentation.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mrdetective.domain.models.DomainError
-import com.example.mrdetective.domain.repositories.AuthRepository
+import com.example.mrdetective.domain.usecases.auth.GetCurrentUserUseCase
 import com.example.mrdetective.domain.usecases.auth.SignInUseCase
+import com.example.mrdetective.domain.usecases.auth.SignOutUseCase
 import com.example.mrdetective.domain.usecases.auth.SignUpUseCase
 import com.example.mrdetective.domain.usecases.auth.validateAuthCredentials
 import com.example.mrdetective.presentation.R
@@ -37,7 +38,8 @@ data class AuthUiState(
  * Проверяет и отправляет формы авторизации, предоставляет текущее состояние сессии.
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
- * @param auth Источник активной сессии и идентификатора игрока.
+ * @param currentUser Читает текущую сессию.
+ * @param signOutSession Завершает текущую сессию.
  * @param signIn Сценарий проверки данных и входа в аккаунт.
  * @param signUp Сценарий проверки данных и регистрации аккаунта.
  */
@@ -46,7 +48,8 @@ class AuthViewModel
     @Inject
     constructor(
         private val strings: UiStrings,
-        private val auth: AuthRepository,
+        private val currentUser: GetCurrentUserUseCase,
+        private val signOutSession: SignOutUseCase,
         private val signIn: SignInUseCase,
         private val signUp: SignUpUseCase,
     ) : ViewModel() {
@@ -57,7 +60,7 @@ class AuthViewModel
             viewModelScope.launch {
                 val restored =
                     try {
-                        AuthUiState(checkingSession = false, signedIn = auth.currentUser() != null)
+                        AuthUiState(checkingSession = false, signedIn = currentUser() != null)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (_: Exception) {
@@ -97,7 +100,7 @@ class AuthViewModel
                     try {
                         val result = if (register) signUp(address, password) else signIn(address, password)
                         result.getOrThrow()
-                        val hasSession = !register || auth.currentUser() != null
+                        val hasSession = !register || currentUser() != null
                         AuthUiState(checkingSession = false, signedIn = hasSession, confirmationRequired = !hasSession)
                     } catch (error: CancellationException) {
                         throw error
@@ -125,7 +128,7 @@ class AuthViewModel
             viewModelScope.launch {
                 mutableState.value =
                     try {
-                        auth.signOut()
+                        signOutSession()
                         AuthUiState(checkingSession = false)
                     } catch (error: CancellationException) {
                         throw error

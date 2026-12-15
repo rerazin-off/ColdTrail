@@ -2,10 +2,13 @@ package com.example.mrdetective.presentation.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mrdetective.domain.hardware.CameraPreferences
-import com.example.mrdetective.domain.hardware.VibrationPreferences
 import com.example.mrdetective.domain.repositories.ProfileStatistics
-import com.example.mrdetective.domain.repositories.ProfileStatisticsRepository
+import com.example.mrdetective.domain.usecases.device.LoadVibrationPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.ObserveCameraPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.SetCameraPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.SetVibrationPreferenceUseCase
+import com.example.mrdetective.domain.usecases.profile.LoadProfileNicknameUseCase
+import com.example.mrdetective.domain.usecases.profile.LoadProfileStatisticsUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayMorseSignalUseCase
 import com.example.mrdetective.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,7 +53,8 @@ internal data class VibrationState(
  * Загружает и меняет настройку вибрации, воспроизводит сигналы Морзе.
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
- * @param preferences Хранилище настройки, которую меняет данный экран.
+ * @param loadVibration Читает настройку вибрации.
+ * @param saveVibration Сохраняет настройку вибрации.
  * @param playSignal Сценарий проверки и воспроизведения сигнала Морзе.
  */
 @HiltViewModel
@@ -58,7 +62,8 @@ internal class VibrationViewModel
     @Inject
     constructor(
         private val strings: UiStrings,
-        private val preferences: VibrationPreferences,
+        private val loadVibration: LoadVibrationPreferenceUseCase,
+        private val saveVibration: SetVibrationPreferenceUseCase,
         private val playSignal: PlayMorseSignalUseCase,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(VibrationState(available = playSignal.isAvailable()))
@@ -77,7 +82,7 @@ internal class VibrationViewModel
             loadJob =
                 viewModelScope.launch {
                     try {
-                        val enabled = preferences.getVibrationEnabled()
+                        val enabled = loadVibration()
                         mutableState.update { it.copy(enabled = enabled, loading = false) }
                     } catch (error: CancellationException) {
                         throw error
@@ -95,7 +100,7 @@ internal class VibrationViewModel
             mutableState.update { it.copy(saving = true, settingsError = null) }
             viewModelScope.launch {
                 try {
-                    preferences.setVibrationEnabled(enabled)
+                    saveVibration(enabled)
                     mutableState.update { it.copy(enabled = enabled, saving = false, playbackError = null) }
                 } catch (error: CancellationException) {
                     throw error
@@ -148,14 +153,16 @@ internal data class CameraSettingsState(
  * Загружает и изменяет настройку камеры игрока.
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
- * @param preferences Хранилище настройки, которую меняет данный экран.
+ * @param observeCamera Отслеживает настройку камеры.
+ * @param saveCamera Сохраняет настройку камеры.
  */
 @HiltViewModel
 internal class CameraSettingsViewModel
     @Inject
     constructor(
         private val strings: UiStrings,
-        private val preferences: CameraPreferences,
+        private val observeCamera: ObserveCameraPreferenceUseCase,
+        private val saveCamera: SetCameraPreferenceUseCase,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(CameraSettingsState())
         val state = mutableState.asStateFlow()
@@ -175,7 +182,7 @@ internal class CameraSettingsViewModel
             preferenceJob =
                 viewModelScope.launch {
                     try {
-                        preferences.cameraEnabled.collect { enabled ->
+                        observeCamera().collect { enabled ->
                             mutableState.update { it.copy(enabled = enabled, loading = false) }
                         }
                     } catch (error: CancellationException) {
@@ -192,7 +199,7 @@ internal class CameraSettingsViewModel
             mutableState.update { it.copy(saving = true, error = null) }
             viewModelScope.launch {
                 try {
-                    preferences.setCameraEnabled(enabled)
+                    saveCamera(enabled)
                     mutableState.update { it.copy(enabled = enabled, saving = false) }
                     load()
                 } catch (error: CancellationException) {
@@ -228,14 +235,16 @@ internal sealed interface ProfileStatisticsState {
  * Загружает статистику профиля и никнейм игрока.
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
- * @param repository Репозиторий статистики расследований и никнейма игрока.
+ * @param fetchNickname Загружает никнейм игрока.
+ * @param fetchStatistics Загружает статистику расследований.
  */
 @HiltViewModel
 internal class ProfileStatisticsViewModel
     @Inject
     constructor(
         private val strings: UiStrings,
-        private val repository: ProfileStatisticsRepository,
+        private val fetchNickname: LoadProfileNicknameUseCase,
+        private val fetchStatistics: LoadProfileStatisticsUseCase,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow<ProfileStatisticsState>(ProfileStatisticsState.Loading)
         val state = mutableState.asStateFlow()
@@ -252,7 +261,7 @@ internal class ProfileStatisticsViewModel
             mutableNicknameError.value = null
             nicknameJob =
                 viewModelScope.launch {
-                    repository.loadNickname().fold(
+                    fetchNickname().fold(
                         { mutableNickname.value = it },
                         { mutableNicknameError.value = it.uiMessage(strings, strings.get(R.string.nickname_load_error)) },
                     )
@@ -267,7 +276,7 @@ internal class ProfileStatisticsViewModel
                 viewModelScope.launch {
                     mutableState.value =
                         try {
-                            ProfileStatisticsState.Content(repository.load().getOrThrow())
+                            ProfileStatisticsState.Content(fetchStatistics().getOrThrow())
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {

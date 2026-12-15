@@ -44,19 +44,38 @@ import com.example.mrdetective.domain.repositories.SceneClueImage
 import com.example.mrdetective.domain.repositories.SceneClueRepository
 import com.example.mrdetective.domain.repositories.SceneRepository
 import com.example.mrdetective.domain.repositories.SuspectRepository
+import com.example.mrdetective.domain.usecases.accusation.LoadAccusationResultUseCase
 import com.example.mrdetective.domain.usecases.accusation.SubmitAccusationUseCase
+import com.example.mrdetective.domain.usecases.auth.GetCurrentUserUseCase
+import com.example.mrdetective.domain.usecases.cases.LoadCaseDetailsUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
+import com.example.mrdetective.domain.usecases.cases.ObserveCollectedCluesUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.cases.StartInvestigationUseCase
 import com.example.mrdetective.domain.usecases.clues.CaptureCameraClueUseCase
 import com.example.mrdetective.domain.usecases.clues.ChooseClueChallengeUseCase
+import com.example.mrdetective.domain.usecases.clues.LoadCameraChallengesUseCase
+import com.example.mrdetective.domain.usecases.clues.LoadSceneDecoysUseCase
+import com.example.mrdetective.domain.usecases.clues.ObserveCameraSubmissionUseCase
+import com.example.mrdetective.domain.usecases.clues.SubmitCameraPhotoUseCase
+import com.example.mrdetective.domain.usecases.clues.SubmitSceneClueUseCase
+import com.example.mrdetective.domain.usecases.device.LoadVibrationPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.ObserveCameraPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.ResolvePuzzlePermissionsUseCase
+import com.example.mrdetective.domain.usecases.device.SetCameraPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.SetVibrationPreferenceUseCase
 import com.example.mrdetective.domain.usecases.dialogue.LoadDialogueHistoryUseCase
 import com.example.mrdetective.domain.usecases.dialogue.PresentClueToSuspectUseCase
 import com.example.mrdetective.domain.usecases.dialogue.SendSuspectMessageUseCase
 import com.example.mrdetective.domain.usecases.inventory.LoadInventoryUseCase
 import com.example.mrdetective.domain.usecases.notebook.LoadNotebookUseCase
 import com.example.mrdetective.domain.usecases.notebook.SaveNoteUseCase
+import com.example.mrdetective.domain.usecases.profile.LoadProfileNicknameUseCase
+import com.example.mrdetective.domain.usecases.profile.LoadProfileStatisticsUseCase
 import com.example.mrdetective.domain.usecases.puzzles.InspectSceneUseCase
+import com.example.mrdetective.domain.usecases.puzzles.LoadCodeChallengesUseCase
+import com.example.mrdetective.domain.usecases.puzzles.LoadMorseChallengesUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayCodeChallengeUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayMorseSignalUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayPuzzleUseCase
@@ -212,36 +231,61 @@ internal class GameScreenTestData(private val failing: Boolean = false) {
 
     fun investigation(strings: UiStrings) =
         InvestigationViewModel(
-            strings, savedState, cases, loadSuspects, StartInvestigationUseCase(cases), restoreProgress,
-            progressRepository, LoadNotebookUseCase(notebook), SaveNoteUseCase(notebook),
+            strings, savedState, LoadCaseDetailsUseCase(cases), loadSuspects, StartInvestigationUseCase(cases), restoreProgress,
+            ObserveCollectedCluesUseCase(progressRepository), LoadNotebookUseCase(notebook), SaveNoteUseCase(notebook),
         )
 
     fun interrogation(strings: UiStrings) =
         InterrogationViewModel(
             strings, savedState, loadSuspects, LoadDialogueHistoryUseCase(dialogue), SendSuspectMessageUseCase(dialogue),
-            PresentClueToSuspectUseCase(dialogue), restoreProgress, loadInventory, progressRepository,
+            PresentClueToSuspectUseCase(dialogue), restoreProgress, loadInventory, ScheduleProgressSyncUseCase(progressRepository),
         )
 
     fun inventory(strings: UiStrings) = InventoryViewModel(savedState, strings, restoreProgress, loadInventory)
 
     fun accusation(strings: UiStrings) =
-        AccusationViewModel(strings, savedState, loadSuspects, restoreProgress, SubmitAccusationUseCase(accusations), accusations)
+        AccusationViewModel(
+            strings,
+            savedState,
+            loadSuspects,
+            restoreProgress,
+            SubmitAccusationUseCase(accusations),
+            LoadAccusationResultUseCase(accusations),
+        )
 
     fun code(strings: UiStrings) =
-        CodeChallengeViewModel(strings, savedState, code, PlayCodeChallengeUseCase(playPuzzle), loadInventory, progressRepository)
+        CodeChallengeViewModel(
+            strings,
+            savedState,
+            LoadCodeChallengesUseCase(code),
+            PlayCodeChallengeUseCase(playPuzzle),
+            loadInventory,
+            ScheduleProgressSyncUseCase(progressRepository),
+        )
 
-    fun morse(strings: UiStrings) = MorseChallengeViewModel(strings, savedState, morse, playPuzzle, loadInventory, progressRepository)
+    fun morse(strings: UiStrings) =
+        MorseChallengeViewModel(
+            strings,
+            savedState,
+            LoadMorseChallengesUseCase(morse),
+            playPuzzle,
+            loadInventory,
+            ScheduleProgressSyncUseCase(progressRepository),
+        )
 
     fun camera(strings: UiStrings) =
         CameraClueViewModel(
             strings,
             savedState,
-            camera,
+            LoadCameraChallengesUseCase(camera),
+            SubmitCameraPhotoUseCase(camera),
+            ObserveCameraSubmissionUseCase(camera),
             hardware.camera(),
             CaptureCameraClueUseCase(),
-            warehouse,
+            LoadSceneDecoysUseCase(warehouse),
+            SubmitSceneClueUseCase(warehouse),
             InspectSceneUseCase(scenes),
-            progressRepository,
+            ScheduleProgressSyncUseCase(progressRepository),
         )
 
     fun picker(strings: UiStrings) =
@@ -257,24 +301,37 @@ internal class GameScreenTestData(private val failing: Boolean = false) {
                 },
                 code,
             ),
-            FakeAuthRepository().apply { finishSessionCheck("player-1") },
-            object : PuzzlePermissionsPreferences by unusedDependency<PuzzlePermissionsPreferences>() {
-                override suspend fun hasSeenPuzzlePermissions(userId: String) = true
-            },
-            cameraPreferences,
+            ResolvePuzzlePermissionsUseCase(
+                GetCurrentUserUseCase(FakeAuthRepository().apply { finishSessionCheck("player-1") }),
+                object : PuzzlePermissionsPreferences by unusedDependency<PuzzlePermissionsPreferences>() {
+                    override suspend fun hasSeenPuzzlePermissions(userId: String) = true
+                },
+                cameraPreferences,
+            ),
         )
 
-    fun profile(strings: UiStrings) =
-        ProfileStatisticsViewModel(
-            strings,
+    fun profile(strings: UiStrings): ProfileStatisticsViewModel {
+        val profile =
             object : ProfileStatisticsRepository {
                 override suspend fun load() = response(ProfileStatistics(3, 2, 1))
 
                 override suspend fun loadNickname(): Result<String?> = Result.success(nickname)
-            },
+            }
+        return ProfileStatisticsViewModel(strings, LoadProfileNicknameUseCase(profile), LoadProfileStatisticsUseCase(profile))
+    }
+
+    fun vibration(strings: UiStrings) =
+        VibrationViewModel(
+            strings,
+            LoadVibrationPreferenceUseCase(vibrationPreferences),
+            SetVibrationPreferenceUseCase(vibrationPreferences),
+            PlayMorseSignalUseCase(hardware.signalPlayer()),
         )
 
-    fun vibration(strings: UiStrings) = VibrationViewModel(strings, vibrationPreferences, PlayMorseSignalUseCase(hardware.signalPlayer()))
-
-    fun cameraSettings(strings: UiStrings) = CameraSettingsViewModel(strings, cameraPreferences)
+    fun cameraSettings(strings: UiStrings) =
+        CameraSettingsViewModel(
+            strings,
+            ObserveCameraPreferenceUseCase(cameraPreferences),
+            SetCameraPreferenceUseCase(cameraPreferences),
+        )
 }

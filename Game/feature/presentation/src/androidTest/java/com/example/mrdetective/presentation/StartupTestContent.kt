@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.mrdetective.domain.usecases.auth.GetCurrentUserUseCase
 import com.example.mrdetective.domain.usecases.auth.SignInUseCase
+import com.example.mrdetective.domain.usecases.auth.SignOutUseCase
 import com.example.mrdetective.domain.usecases.auth.SignUpUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadAvailableCasesUseCase
 import com.example.mrdetective.presentation.ui.AuthViewModel
@@ -24,7 +26,13 @@ internal fun ComposeContentTestRule.setStartupContent(
     val factory =
         viewModelFactory {
             initializer {
-                AuthViewModel(strings, authRepository, SignInUseCase(authRepository), SignUpUseCase(authRepository))
+                AuthViewModel(
+                    strings,
+                    GetCurrentUserUseCase(authRepository),
+                    SignOutUseCase(authRepository),
+                    SignInUseCase(authRepository),
+                    SignUpUseCase(authRepository),
+                )
             }
             initializer {
                 CasesViewModel(strings, LoadAvailableCasesUseCase(testComponent.casesRepository()))

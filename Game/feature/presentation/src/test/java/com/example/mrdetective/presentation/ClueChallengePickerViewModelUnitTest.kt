@@ -3,6 +3,8 @@ package com.example.mrdetective.presentation
 import androidx.lifecycle.SavedStateHandle
 import com.example.mrdetective.domain.hardware.PuzzlePermissionsPreferences
 import com.example.mrdetective.domain.repositories.AuthRepository
+import com.example.mrdetective.domain.usecases.auth.GetCurrentUserUseCase
+import com.example.mrdetective.domain.usecases.device.ResolvePuzzlePermissionsUseCase
 import com.example.mrdetective.presentation.ui.ClueChallengePickerViewModel
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -37,9 +39,7 @@ class ClueChallengePickerViewModelUnitTest {
                     strings = mockk(),
                     savedState = SavedStateHandle(mapOf("caseId" to 1)),
                     chooseChallenge = mockk(),
-                    auth = auth,
-                    permissions = permissions,
-                    cameraPreferences = mockk(),
+                    resolvePermissions = ResolvePuzzlePermissionsUseCase(GetCurrentUserUseCase(auth), permissions, mockk()),
                 )
             advanceUntilIdle()
 

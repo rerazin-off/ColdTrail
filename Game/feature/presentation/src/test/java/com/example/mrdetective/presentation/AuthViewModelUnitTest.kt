@@ -2,7 +2,9 @@ package com.example.mrdetective.presentation
 
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.repositories.AuthRepository
+import com.example.mrdetective.domain.usecases.auth.GetCurrentUserUseCase
 import com.example.mrdetective.domain.usecases.auth.SignInUseCase
+import com.example.mrdetective.domain.usecases.auth.SignOutUseCase
 import com.example.mrdetective.domain.usecases.auth.SignUpUseCase
 import com.example.mrdetective.presentation.ui.AuthViewModel
 import com.example.mrdetective.presentation.ui.UiStrings
@@ -72,5 +74,12 @@ class AuthViewModelUnitTest {
             assertEquals(message, viewModel.state.value.message)
         }
 
-    private fun createViewModel(): AuthViewModel = AuthViewModel(strings, repository, SignInUseCase(repository), SignUpUseCase(repository))
+    private fun createViewModel(): AuthViewModel =
+        AuthViewModel(
+            strings,
+            GetCurrentUserUseCase(repository),
+            SignOutUseCase(repository),
+            SignInUseCase(repository),
+            SignUpUseCase(repository),
+        )
 }

@@ -6,26 +6,27 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.example.mrdetective.domain.hardware.CameraPreferences
 import com.example.mrdetective.domain.hardware.ClueCamera
 import com.example.mrdetective.domain.hardware.ClueCameraState
-import com.example.mrdetective.domain.hardware.PuzzlePermissionsPreferences
 import com.example.mrdetective.domain.models.CameraChallenge
 import com.example.mrdetective.domain.models.DomainError
-import com.example.mrdetective.domain.repositories.AuthRepository
-import com.example.mrdetective.domain.repositories.CameraChallengeRepository
 import com.example.mrdetective.domain.repositories.CameraSubmission
-import com.example.mrdetective.domain.repositories.ProgressRepository
 import com.example.mrdetective.domain.repositories.SceneClueImage
-import com.example.mrdetective.domain.repositories.SceneClueRepository
 import com.example.mrdetective.domain.repositories.WAREHOUSE_SCENE_ID
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.clues.CaptureCameraClueUseCase
 import com.example.mrdetective.domain.usecases.clues.ChooseClueChallengeUseCase
 import com.example.mrdetective.domain.usecases.clues.ClueChallengeChoice
 import com.example.mrdetective.domain.usecases.clues.ClueFramePosition
+import com.example.mrdetective.domain.usecases.clues.LoadCameraChallengesUseCase
+import com.example.mrdetective.domain.usecases.clues.LoadSceneDecoysUseCase
+import com.example.mrdetective.domain.usecases.clues.ObserveCameraSubmissionUseCase
+import com.example.mrdetective.domain.usecases.clues.SubmitCameraPhotoUseCase
+import com.example.mrdetective.domain.usecases.clues.SubmitSceneClueUseCase
 import com.example.mrdetective.domain.usecases.clues.buildClueSearchScene
 import com.example.mrdetective.domain.usecases.clues.chooseClueAzimuth
 import com.example.mrdetective.domain.usecases.clues.cluePositionInFrame
+import com.example.mrdetective.domain.usecases.device.ResolvePuzzlePermissionsUseCase
 import com.example.mrdetective.domain.usecases.puzzles.InspectSceneUseCase
 import com.example.mrdetective.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,8 +35,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,9 +81,7 @@ internal data class ClueChoiceState(
  * @param strings Локализованные строки для сообщений и состояний экрана.
  * @param savedState Аргументы маршрута и данные экрана, переживающие его пересоздание.
  * @param chooseChallenge Сценарий выбора доступной головоломки по делу.
- * @param auth Источник активной сессии и идентификатора игрока.
- * @param permissions Хранилище отметки о показе вступительного экрана разрешений.
- * @param cameraPreferences Настройки использования камеры в головоломках.
+ * @param resolvePermissions Проверяет и сохраняет разрешения для головоломки.
  */
 @HiltViewModel
 internal class ClueChallengePickerViewModel
@@ -93,9 +90,7 @@ internal class ClueChallengePickerViewModel
         private val strings: UiStrings,
         savedState: SavedStateHandle,
         private val chooseChallenge: ChooseClueChallengeUseCase,
-        private val auth: AuthRepository,
-        private val permissions: PuzzlePermissionsPreferences,
-        private val cameraPreferences: CameraPreferences,
+        private val resolvePermissions: ResolvePuzzlePermissionsUseCase,
     ) : ViewModel() {
         val caseId = savedState.toRoute<ChooseClueChallengeRoute>().caseId
         private val mutableState = MutableStateFlow(ClueChoiceState())
@@ -119,14 +114,7 @@ internal class ClueChallengePickerViewModel
                 viewModelScope.launch {
                     mutableState.value =
                         try {
-                            val user = auth.currentUser() ?: throw DomainError.Unauthorized()
-                            if (cameraGranted != null) {
-                                if (!cameraGranted && cameraPreferences.cameraEnabled.first() == null) {
-                                    cameraPreferences.setCameraEnabled(false)
-                                }
-                                permissions.markPuzzlePermissionsSeen(user)
-                            }
-                            if (!permissions.hasSeenPuzzlePermissions(user)) {
+                            if (!resolvePermissions(cameraGranted)) {
                                 ClueChoiceState(loading = false, permissionsRequired = true)
                             } else {
                                 ClueChoiceState(loading = false, choice = chooseChallenge(caseId).getOrThrow())
@@ -174,12 +162,15 @@ internal data class CameraClueUiState(
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
  * @param savedState Аргументы маршрута и данные экрана, переживающие его пересоздание.
- * @param repository Репозиторий вызовов камеры, снимков и результатов проверки.
+ * @param loadCameraChallenges Загружает задания с камерой.
+ * @param submitCameraPhoto Отправляет снимок на проверку.
+ * @param observeCameraSubmission Отслеживает отправку и подтверждение награды.
  * @param camera Камера, привязываемая к жизненному циклу и компоненту предпросмотра.
  * @param captureClue Сценарий съёмки, если искомая улика видна в кадре.
- * @param scene Репозиторий изображений и подтверждений для поиска без камеры.
+ * @param loadSceneDecoys Загружает отвлекающие предметы для склада.
+ * @param submitSceneClue Подтверждает выбор предмета на складе.
  * @param inspectScene Сценарий получения описания сцены поиска без камеры.
- * @param progress Репозиторий прогресса, через который запрашивается синхронизация.
+ * @param scheduleSync Запускает фоновую синхронизацию.
  */
 @HiltViewModel
 internal class CameraClueViewModel
@@ -187,12 +178,15 @@ internal class CameraClueViewModel
     constructor(
         private val strings: UiStrings,
         private val savedState: SavedStateHandle,
-        private val repository: CameraChallengeRepository,
+        private val loadCameraChallenges: LoadCameraChallengesUseCase,
+        private val submitCameraPhoto: SubmitCameraPhotoUseCase,
+        private val observeCameraSubmission: ObserveCameraSubmissionUseCase,
         private val camera: ClueCamera<Pair<LifecycleOwner, PreviewView>>,
         private val captureClue: CaptureCameraClueUseCase,
-        private val scene: SceneClueRepository,
+        private val loadSceneDecoys: LoadSceneDecoysUseCase,
+        private val submitSceneClue: SubmitSceneClueUseCase,
         private val inspectScene: InspectSceneUseCase,
-        private val progress: ProgressRepository,
+        private val scheduleSync: ScheduleProgressSyncUseCase,
     ) : ViewModel() {
         private val route = savedState.toRoute<CameraClueRoute>()
         private val mutableState = MutableStateFlow(CameraClueUiState())
@@ -218,7 +212,7 @@ internal class CameraClueViewModel
             mutableState.value = CameraClueUiState()
             loadJob =
                 viewModelScope.launch {
-                    repository.load(route.caseId).fold(
+                    loadCameraChallenges(route.caseId).fold(
                         { options ->
                             val challenge = options.firstOrNull { it.id == route.puzzleId }
                             mutableState.value =
@@ -261,7 +255,7 @@ internal class CameraClueViewModel
             if (sceneLoad?.isActive == true || current.sceneItems != null) return
             sceneLoad =
                 viewModelScope.launch {
-                    val decoys = scene.loadDecoys(challenge.clueId)
+                    val decoys = loadSceneDecoys(challenge.clueId)
                     val items =
                         buildClueSearchScene(
                             SceneClueImage(challenge.clueId, challenge.imageUrl, challenge.clueTitle),
@@ -286,7 +280,7 @@ internal class CameraClueViewModel
 
             mutableState.update { it.copy(capturing = true, sceneMessage = null) }
             viewModelScope.launch {
-                scene.submit(challenge, challenge.clueId).fold(
+                submitSceneClue(challenge, challenge.clueId).fold(
                     onSuccess = { mutableState.update { it.copy(capturing = false, submission = CameraSubmission.Awarded) } },
                     onFailure = { error ->
                         if (error is CancellationException) throw error
@@ -353,7 +347,7 @@ internal class CameraClueViewModel
                         return@launch
                     }
                     withContext(NonCancellable) {
-                        repository.submit(challenge, path).getOrElse {
+                        submitCameraPhoto(challenge, path).getOrElse {
                             File(path).delete()
                             throw it
                         }
@@ -373,7 +367,7 @@ internal class CameraClueViewModel
         /** Повторно запрашивает синхронизацию ожидающего снимка или результата поиска на сцене. */
         fun retrySync() {
             viewModelScope.launch {
-                val result = progress.syncProgress()
+                val result = scheduleSync()
                 mutableState.update {
                     it.copy(
                         syncError = result.exceptionOrNull()?.uiMessage(strings, strings.get(R.string.sync_start_error)),
@@ -386,9 +380,7 @@ internal class CameraClueViewModel
             observation?.cancel()
             observation =
                 viewModelScope.launch {
-                    combine(repository.observeSubmission(challenge), repository.observeSubmissionError(challenge)) { submission, error ->
-                        submission to error
-                    }.collect { (submission, error) ->
+                    observeCameraSubmission(challenge).collect { (submission, error) ->
                         val message = error?.let { strings.domainMessage(it, strings.get(R.string.background_sync_error)) }
                         mutableState.update { it.copy(submission = submission, syncError = message) }
                     }

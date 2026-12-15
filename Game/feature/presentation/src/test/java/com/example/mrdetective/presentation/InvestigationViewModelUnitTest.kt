@@ -6,7 +6,9 @@ import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.repositories.CaseRepository
 import com.example.mrdetective.domain.repositories.ProgressRepository
 import com.example.mrdetective.domain.repositories.SuspectRepository
+import com.example.mrdetective.domain.usecases.cases.LoadCaseDetailsUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
+import com.example.mrdetective.domain.usecases.cases.ObserveCollectedCluesUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
 import com.example.mrdetective.presentation.ui.InvestigationViewModel
 import io.mockk.coEvery
@@ -50,11 +52,11 @@ class InvestigationViewModelUnitTest {
                 InvestigationViewModel(
                     strings = mockk(),
                     savedState = SavedStateHandle(mapOf("caseId" to 1)),
-                    cases = cases,
+                    loadCaseDetails = LoadCaseDetailsUseCase(cases),
                     loadSuspects = LoadSuspectsUseCase(suspects),
                     startInvestigation = mockk(),
                     restoreProgress = RestoreInvestigationProgressUseCase(progress),
-                    progressRepository = progress,
+                    observeCollectedClues = ObserveCollectedCluesUseCase(progress),
                     loadNotebook = mockk(),
                     saveNote = mockk(),
                 )

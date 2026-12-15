@@ -2,6 +2,8 @@ package com.example.mrdetective.presentation
 
 import com.example.mrdetective.domain.hardware.MorseSignalPlayer
 import com.example.mrdetective.domain.hardware.VibrationPreferences
+import com.example.mrdetective.domain.usecases.device.LoadVibrationPreferenceUseCase
+import com.example.mrdetective.domain.usecases.device.SetVibrationPreferenceUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayMorseSignalUseCase
 import com.example.mrdetective.presentation.ui.VibrationViewModel
 import io.mockk.coEvery
@@ -30,7 +32,13 @@ class VibrationViewModelUnitTest {
             every { player.isAvailable() } returns true
             coEvery { preferences.getVibrationEnabled() } returns false
             coEvery { preferences.setVibrationEnabled(true) } returns Unit
-            val viewModel = VibrationViewModel(mockk(), preferences, PlayMorseSignalUseCase(player))
+            val viewModel =
+                VibrationViewModel(
+                    mockk(),
+                    LoadVibrationPreferenceUseCase(preferences),
+                    SetVibrationPreferenceUseCase(preferences),
+                    PlayMorseSignalUseCase(player),
+                )
             advanceUntilIdle()
             assertFalse(viewModel.state.value.usesVibration)
 

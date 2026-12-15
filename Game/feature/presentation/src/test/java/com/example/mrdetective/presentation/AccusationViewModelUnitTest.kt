@@ -7,6 +7,7 @@ import com.example.mrdetective.domain.models.Suspect
 import com.example.mrdetective.domain.repositories.AccusationRepository
 import com.example.mrdetective.domain.repositories.ProgressRepository
 import com.example.mrdetective.domain.repositories.SuspectRepository
+import com.example.mrdetective.domain.usecases.accusation.LoadAccusationResultUseCase
 import com.example.mrdetective.domain.usecases.accusation.SubmitAccusationUseCase
 import com.example.mrdetective.domain.usecases.cases.LoadSuspectsUseCase
 import com.example.mrdetective.domain.usecases.cases.RestoreInvestigationProgressUseCase
@@ -52,7 +53,7 @@ class AccusationViewModelUnitTest {
                     loadSuspects = LoadSuspectsUseCase(suspects),
                     restoreProgress = RestoreInvestigationProgressUseCase(progress),
                     submitAccusation = SubmitAccusationUseCase(accusations),
-                    accusations = accusations,
+                    loadResult = LoadAccusationResultUseCase(accusations),
                 )
             advanceUntilIdle()
 

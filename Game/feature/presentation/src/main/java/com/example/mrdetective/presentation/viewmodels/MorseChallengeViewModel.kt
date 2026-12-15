@@ -7,9 +7,9 @@ import androidx.navigation.toRoute
 import com.example.mrdetective.domain.models.Clue
 import com.example.mrdetective.domain.models.DomainError
 import com.example.mrdetective.domain.models.MorseChallenge
-import com.example.mrdetective.domain.repositories.MorseChallengeRepository
-import com.example.mrdetective.domain.repositories.ProgressRepository
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.inventory.LoadInventoryUseCase
+import com.example.mrdetective.domain.usecases.puzzles.LoadMorseChallengesUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayPuzzleUseCase
 import com.example.mrdetective.domain.usecases.puzzles.chooseMorseChallenge
 import com.example.mrdetective.domain.usecases.puzzles.validateMorseChallengeAnswer
@@ -56,10 +56,10 @@ internal data class MorseGameState(
  *
  * @param strings Локализованные строки для сообщений и состояний экрана.
  * @param savedState Аргументы маршрута и данные экрана, переживающие его пересоздание.
- * @param challenges Источник сигналов Морзе и прогресса по головоломкам дела.
+ * @param loadChallenges Загружает головоломки Морзе.
  * @param playPuzzle Сценарий передачи ответа в репозиторий головоломок.
  * @param loadInventory Сценарий чтения инвентаря расследования.
- * @param progress Репозиторий прогресса, через который запрашивается синхронизация.
+ * @param scheduleSync Запускает фоновую синхронизацию.
  */
 @HiltViewModel
 internal class MorseChallengeViewModel
@@ -67,10 +67,10 @@ internal class MorseChallengeViewModel
     constructor(
         private val strings: UiStrings,
         private val savedState: SavedStateHandle,
-        private val challenges: MorseChallengeRepository,
+        private val loadChallenges: LoadMorseChallengesUseCase,
         private val playPuzzle: PlayPuzzleUseCase,
         private val loadInventory: LoadInventoryUseCase,
-        private val progress: ProgressRepository,
+        private val scheduleSync: ScheduleProgressSyncUseCase,
     ) : ViewModel() {
         private val route = savedState.toRoute<MorseRoute>()
         private val mutableState = MutableStateFlow(MorseGameState())
@@ -90,7 +90,7 @@ internal class MorseChallengeViewModel
                 viewModelScope.launch {
                     mutableState.value =
                         try {
-                            val available = challenges.load(route.caseId).getOrThrow()
+                            val available = loadChallenges(route.caseId).getOrThrow()
                             val restoredId = savedState.get<Int>("morsePuzzle")
                             val candidates = route.puzzleId?.let { id -> available.puzzles.filter { it.id == id } } ?: available.puzzles
                             val challenge = chooseMorseChallenge(candidates, restoredId ?: route.puzzleId)
@@ -177,7 +177,7 @@ internal class MorseChallengeViewModel
         /** Повторно запрашивает синхронизацию и обновляет состояние головоломки Морзе. */
         fun retrySync() {
             viewModelScope.launch {
-                val result = progress.syncProgress()
+                val result = scheduleSync()
                 mutableState.update {
                     it.copy(
                         answerError = result.exceptionOrNull()?.uiMessage(strings, strings.get(R.string.sync_start_error)),

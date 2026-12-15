@@ -9,7 +9,9 @@ import com.example.mrdetective.domain.repositories.CodeChallengeRepository
 import com.example.mrdetective.domain.repositories.InventoryRepository
 import com.example.mrdetective.domain.repositories.ProgressRepository
 import com.example.mrdetective.domain.repositories.PuzzleRepository
+import com.example.mrdetective.domain.usecases.cases.ScheduleProgressSyncUseCase
 import com.example.mrdetective.domain.usecases.inventory.LoadInventoryUseCase
+import com.example.mrdetective.domain.usecases.puzzles.LoadCodeChallengesUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayCodeChallengeUseCase
 import com.example.mrdetective.domain.usecases.puzzles.PlayPuzzleUseCase
 import com.example.mrdetective.presentation.ui.CodeChallengeViewModel
@@ -119,9 +121,9 @@ class CodeChallengeViewModelUnitTest {
         CodeChallengeViewModel(
             strings = strings,
             savedState = SavedStateHandle(mapOf("caseId" to 1, "puzzleId" to 2)),
-            challenges = challenges,
+            loadChallenges = LoadCodeChallengesUseCase(challenges),
             playCode = PlayCodeChallengeUseCase(PlayPuzzleUseCase(puzzles)),
             loadInventory = LoadInventoryUseCase(inventory),
-            progress = progress,
+            scheduleSync = ScheduleProgressSyncUseCase(progress),
         )
 }

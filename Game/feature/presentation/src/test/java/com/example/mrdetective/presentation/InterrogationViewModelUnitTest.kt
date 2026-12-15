@@ -113,6 +113,6 @@ class InterrogationViewModelUnitTest {
             presentClue = PresentClueToSuspectUseCase(dialogue),
             restoreProgress = mockk(),
             loadInventory = mockk(),
-            progressRepository = mockk(),
+            scheduleSync = mockk(),
         )
 }

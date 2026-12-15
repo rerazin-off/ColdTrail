@@ -3,6 +3,8 @@ package com.example.mrdetective.presentation
 import app.cash.turbine.test
 import com.example.mrdetective.domain.repositories.ProfileStatistics
 import com.example.mrdetective.domain.repositories.ProfileStatisticsRepository
+import com.example.mrdetective.domain.usecases.profile.LoadProfileNicknameUseCase
+import com.example.mrdetective.domain.usecases.profile.LoadProfileStatisticsUseCase
 import com.example.mrdetective.presentation.ui.ProfileStatisticsState
 import com.example.mrdetective.presentation.ui.ProfileStatisticsViewModel
 import io.mockk.coEvery
@@ -25,7 +27,8 @@ class ProfileStatisticsViewModelUnitTest {
             val repository = mockk<ProfileStatisticsRepository>()
             val statistics = ProfileStatistics(total = 3, active = 2, solved = 1)
             coEvery { repository.load() } returns Result.success(statistics)
-            val viewModel = ProfileStatisticsViewModel(mockk(), repository)
+            val viewModel =
+                ProfileStatisticsViewModel(mockk(), LoadProfileNicknameUseCase(repository), LoadProfileStatisticsUseCase(repository))
 
             viewModel.state.test {
                 assertEquals(ProfileStatisticsState.Loading, awaitItem())
