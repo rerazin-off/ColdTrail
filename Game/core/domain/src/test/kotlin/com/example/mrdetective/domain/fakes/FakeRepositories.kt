@@ -47,8 +47,9 @@ class FakeAuthRepository : AuthRepository {
     override suspend fun signUp(
         email: String,
         password: String,
+        nickname: String,
     ): Result<String> {
-        signUpCalls += listOf(email, password)
+        signUpCalls += listOf(email, password, nickname)
         return signUpResult
     }
 

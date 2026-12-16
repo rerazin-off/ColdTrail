@@ -19,16 +19,23 @@ class SignUpUseCase
          *
          * @param email Электронная почта пользователя.
          * @param password Пароль пользователя. Передаётся без изменений.
+         * @param passwordConfirmation Повторно введённый пароль.
+         * @param nickname Имя, которое отображается в профиле.
          * @return Идентификатор зарегистрированного пользователя или ошибка регистрации.
          */
         suspend operator fun invoke(
             email: String,
             password: String,
+            passwordConfirmation: String,
+            nickname: String,
         ): Result<String> {
-            validateAuthCredentials(email, password, register = true)?.let {
+            val error =
+                validateAuthCredentials(email, password, register = true)
+                    ?: validateRegistrationFields(password, passwordConfirmation, nickname)
+            error?.let {
                 return Result.failure(DomainError.Validation(it))
             }
 
-            return repository.signUp(email.trim(), password)
+            return repository.signUp(email.trim(), password, nickname.trim())
         }
     }

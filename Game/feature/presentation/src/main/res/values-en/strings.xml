@@ -5,6 +5,10 @@
     <string name="sign_in_title">Sign in</string>
     <string name="email">Email address</string>
     <string name="password">Password</string>
+    <string name="repeat_password">Confirm password</string>
+    <string name="registration_nickname">Nickname</string>
+    <string name="password_mismatch">Passwords do not match.</string>
+    <string name="nickname_length_error">Your nickname must be 2 to 30 characters long.</string>
     <string name="confirm_email">Confirm your email using the link and then sign in.</string>
     <string name="creating_account">Creating account…</string>
     <string name="signing_in">Signing in…</string>

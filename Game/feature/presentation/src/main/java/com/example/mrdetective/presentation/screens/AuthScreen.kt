@@ -43,11 +43,13 @@ import com.example.mrdetective.presentation.ui.theme.ColdTrailTheme
 @Composable
 internal fun AuthScreen(
     state: AuthUiState,
-    onSubmit: (String, String, Boolean) -> Unit,
+    onSubmit: (String, String, Boolean, String, String) -> Unit,
     onClearMessage: () -> Unit,
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordConfirmation by remember { mutableStateOf("") }
+    var nickname by rememberSaveable { mutableStateOf("") }
     var register by rememberSaveable { mutableStateOf(false) }
     val colors = AppTheme.colors
 
@@ -55,6 +57,8 @@ internal fun AuthScreen(
         if (state.confirmationRequired) {
             register = false
             password = ""
+            passwordConfirmation = ""
+            nickname = ""
         }
     }
 
@@ -83,6 +87,17 @@ internal fun AuthScreen(
                         enabled = !state.busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     )
+                    if (register) {
+                        AppTextField(
+                            value = nickname,
+                            onValueChange = {
+                                nickname = it
+                                onClearMessage()
+                            },
+                            placeholder = stringResource(R.string.registration_nickname),
+                            enabled = !state.busy,
+                        )
+                    }
                     AppTextField(
                         value = password,
                         onValueChange = {
@@ -94,6 +109,19 @@ internal fun AuthScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         visualTransformation = PasswordVisualTransformation(),
                     )
+                    if (register) {
+                        AppTextField(
+                            value = passwordConfirmation,
+                            onValueChange = {
+                                passwordConfirmation = it
+                                onClearMessage()
+                            },
+                            placeholder = stringResource(R.string.repeat_password),
+                            enabled = !state.busy,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            visualTransformation = PasswordVisualTransformation(),
+                        )
+                    }
                     if (state.confirmationRequired) {
                         Text(
                             stringResource(R.string.confirm_email),
@@ -105,7 +133,7 @@ internal fun AuthScreen(
                         AppErrorDialog(
                             it,
                             onClose = onClearMessage,
-                            onRetry = { onSubmit(email, password, register) },
+                            onRetry = { onSubmit(email, password, register, passwordConfirmation, nickname) },
                             title = if (register) R.string.registration_error_title else R.string.login_error_title,
                         )
                     }
@@ -123,7 +151,7 @@ internal fun AuthScreen(
                                 register -> stringResource(R.string.register)
                                 else -> stringResource(R.string.sign_in)
                             },
-                        onClick = { onSubmit(email, password, register) },
+                        onClick = { onSubmit(email, password, register, passwordConfirmation, nickname) },
                         enabled = !state.busy,
                     )
                     AppButton(
@@ -131,6 +159,7 @@ internal fun AuthScreen(
                         onClick = {
                             register = !register
                             password = ""
+                            passwordConfirmation = ""
                             onClearMessage()
                         },
                         enabled = !state.busy,
@@ -148,7 +177,7 @@ internal fun AuthScreen(
 private fun AuthPreview() {
     ColdTrailTheme {
         Surface(color = AppTheme.colors.bg, contentColor = AppTheme.colors.text) {
-            AuthScreen(AuthUiState(checkingSession = false), onSubmit = { _, _, _ -> }, onClearMessage = {})
+            AuthScreen(AuthUiState(checkingSession = false), onSubmit = { _, _, _, _, _ -> }, onClearMessage = {})
         }
     }
 }

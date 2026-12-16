@@ -56,6 +56,7 @@ import com.example.mrdetective.presentation.ui.components.AppButtonStyle
 import com.example.mrdetective.presentation.ui.components.AppCard
 import com.example.mrdetective.presentation.ui.components.AppTextField
 import com.example.mrdetective.presentation.ui.components.ErrorNotice
+import com.example.mrdetective.presentation.ui.components.SuspectPhoto
 import com.example.mrdetective.presentation.ui.components.TypewriterText
 import com.example.mrdetective.presentation.ui.theme.AppShapes
 import com.example.mrdetective.presentation.ui.theme.AppTheme
@@ -241,9 +242,7 @@ private fun InterrogationSuspect(
                 color = colors.surface2,
                 border = BorderStroke(1.dp, colors.outline),
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(suspect.name.take(1), color = colors.text, style = MaterialTheme.typography.titleMedium)
-                }
+                SuspectPhoto(suspect.name, suspect.photoUrl, Modifier.fillMaxSize())
             }
             Column {
                 Text(suspect.name, style = MaterialTheme.typography.headlineMedium)

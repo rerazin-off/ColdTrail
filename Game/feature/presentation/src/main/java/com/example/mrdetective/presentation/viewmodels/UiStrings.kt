@@ -25,6 +25,8 @@ class UiStrings
                 R.string.email_invalid,
                 R.string.password_required,
                 R.string.password_too_short,
+                R.string.password_mismatch,
+                R.string.nickname_length_error,
                 R.string.four_digits_required,
                 R.string.wait_for_sync,
                 R.string.investigation_not_started,

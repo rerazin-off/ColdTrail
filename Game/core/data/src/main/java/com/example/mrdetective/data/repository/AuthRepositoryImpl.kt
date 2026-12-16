@@ -52,9 +52,10 @@ class AuthRepositoryImpl
         override suspend fun signUp(
             email: String,
             password: String,
+            nickname: String,
         ): Result<String> =
             apiCall {
-                val response = api.signUp(SignUpRequestDto(email, password))
+                val response = api.signUp(SignUpRequestDto(email, password, metadata = mapOf("nickname" to nickname)))
                 val userId =
                     (response.user?.id ?: response.id)?.takeIf(String::isNotBlank)
                         ?: throw DomainError.Validation("Не удалось создать аккаунт.")

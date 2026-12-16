@@ -6,6 +6,7 @@ import com.example.mrdetective.data.local.entity.DialogueMessageEntity
 import com.example.mrdetective.data.local.entity.NoteEntity
 import com.example.mrdetective.data.local.entity.PuzzleEntity
 import com.example.mrdetective.data.local.entity.SuspectEntity
+import com.example.mrdetective.data.network.toClueImageUrl
 import com.example.mrdetective.data.remote.dto.CaseDto
 import com.example.mrdetective.data.remote.dto.ClueDto
 import com.example.mrdetective.data.remote.dto.NoteDto
@@ -28,13 +29,13 @@ fun CaseEntity.toDomain() = Case(id, title, introduction)
 fun SuspectDto.toEntity() = SuspectEntity(id, caseId, name, profile, photo, createdAt.orEmpty())
 
 /** Создаёт публичную модель подозреваемого из записи кеша. */
-fun SuspectEntity.toDomain() = Suspect(id, caseId, name, profile)
+fun SuspectEntity.toDomain() = Suspect(id, caseId, name, profile, photo.toClueImageUrl())
 
 /** Преобразует серверные метаданные улики для Room, подставляя пустую строку при отсутствии даты. */
 fun ClueDto.toEntity() = ClueEntity(id, caseId, title, description, image, createdAt.orEmpty())
 
 /** Создаёт модель улики из кешированных описания и ссылки на изображение. */
-fun ClueEntity.toDomain() = Clue(id, caseId, title, description, image, createdAt)
+fun ClueEntity.toDomain() = Clue(id, caseId, title, description, image, createdAt, image.toClueImageUrl())
 
 /** Преобразует серверную заметку для Room, сохраняя её временные метки. */
 fun NoteDto.toEntity() =

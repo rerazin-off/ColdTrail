@@ -62,6 +62,7 @@ class FakeAuthRepository
         override suspend fun signUp(
             email: String,
             password: String,
+            nickname: String,
         ): Result<String> = error("Регистрация не входит в эти сценарии")
 
         override suspend fun signOut() = Unit

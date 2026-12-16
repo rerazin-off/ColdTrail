@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,7 @@ import com.example.mrdetective.presentation.ui.components.AppCard
 import com.example.mrdetective.presentation.ui.components.AppTextField
 import com.example.mrdetective.presentation.ui.components.ErrorNotice
 import com.example.mrdetective.presentation.ui.components.SuspectCard
+import com.example.mrdetective.presentation.ui.components.SuspectPhoto
 import com.example.mrdetective.presentation.ui.theme.AppShapes
 import com.example.mrdetective.presentation.ui.theme.AppTheme
 import com.example.mrdetective.presentation.ui.theme.usesWideLayout
@@ -284,6 +286,7 @@ private fun LazyListScope.investigationSuspects(
                 description = suspect.profile,
                 onInterrogate = { onInterrogate(caseId, suspect.id) },
                 enabled = state.started,
+                avatar = { SuspectPhoto(suspect.name, suspect.photoUrl, Modifier.fillMaxWidth().height(118.dp)) },
             )
         }
     }

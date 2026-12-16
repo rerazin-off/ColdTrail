@@ -1,5 +1,6 @@
 package com.example.mrdetective.data.mapper
 
+import com.example.mrdetective.data.network.toClueImageUrl
 import com.example.mrdetective.data.remote.dto.CaseDto
 import com.example.mrdetective.data.remote.dto.ClueDto
 import com.example.mrdetective.data.remote.dto.NoteDto
@@ -20,7 +21,7 @@ fun CaseDto.toDomain() =
     )
 
 /** Переносит публичные поля подозреваемого в доменную модель. */
-fun SuspectDto.toDomain() = Suspect(id = id, caseId = caseId, name = name, profile = profile)
+fun SuspectDto.toDomain() = Suspect(id = id, caseId = caseId, name = name, profile = profile, photoUrl = photo.toClueImageUrl())
 
 /** Переносит данные улики и ссылку на изображение. Если API не вернул дату, подставляет пустую строку. */
 fun ClueDto.toDomain() =
@@ -31,6 +32,7 @@ fun ClueDto.toDomain() =
         description = description,
         image = image,
         createdAt = createdAt.orEmpty(),
+        imageUrl = image.toClueImageUrl(),
     )
 
 /** Переносит идентификатор заметки, расследование, текст и временные метки. */

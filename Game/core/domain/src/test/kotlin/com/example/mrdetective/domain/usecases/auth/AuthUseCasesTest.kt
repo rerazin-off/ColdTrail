@@ -63,18 +63,19 @@ class SignUpUseCaseTest {
     @Test
     fun `успешная регистрация возвращает id пользователя`() =
         runTest {
-            val result = useCase("a@b.ru", "123456")
+            val result = useCase("a@b.ru", "123456", "123456", "  Следователь  ")
 
             assertEquals("user-1", result.getOrNull())
-            assertEquals(listOf<Any?>("a@b.ru", "123456"), repository.signUpCalls.single())
+            assertEquals(listOf<Any?>("a@b.ru", "123456", "Следователь"), repository.signUpCalls.single())
         }
 
     /** Проверяет сценарий «пустые поля возвращают ошибку валидации». */
     @Test
     fun `пустые поля возвращают ошибку валидации`() =
         runTest {
-            assertValidationError(useCase("", "123456"))
-            assertValidationError(useCase("a@b.ru", " "))
+            assertValidationError(useCase("", "123456", "123456", "Следователь"))
+            assertValidationError(useCase("a@b.ru", " ", " ", "Следователь"))
+            assertValidationError(useCase("a@b.ru", "123456", "123456", " "))
             assertTrue(repository.signUpCalls.isEmpty())
         }
 
@@ -82,7 +83,21 @@ class SignUpUseCaseTest {
     @Test
     fun `короткий пароль не отправляется на сервер`() =
         runTest {
-            assertValidationError(useCase("a@b.ru", "12345"))
+            assertValidationError(useCase("a@b.ru", "12345", "12345", "Следователь"))
+            assertTrue(repository.signUpCalls.isEmpty())
+        }
+
+    @Test
+    fun `несовпадающие пароли не отправляются на сервер`() =
+        runTest {
+            assertValidationError(useCase("a@b.ru", "123456", "123457", "Следователь"))
+            assertTrue(repository.signUpCalls.isEmpty())
+        }
+
+    @Test
+    fun `слишком длинный никнейм не отправляется на сервер`() =
+        runTest {
+            assertValidationError(useCase("a@b.ru", "123456", "123456", "а".repeat(31)))
             assertTrue(repository.signUpCalls.isEmpty())
         }
 }

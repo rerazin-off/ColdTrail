@@ -8,6 +8,7 @@ import com.example.mrdetective.domain.usecases.auth.SignInUseCase
 import com.example.mrdetective.domain.usecases.auth.SignOutUseCase
 import com.example.mrdetective.domain.usecases.auth.SignUpUseCase
 import com.example.mrdetective.domain.usecases.auth.validateAuthCredentials
+import com.example.mrdetective.domain.usecases.auth.validateRegistrationFields
 import com.example.mrdetective.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -83,10 +84,15 @@ class AuthViewModel
             email: String,
             password: String,
             register: Boolean,
+            passwordConfirmation: String = "",
+            nickname: String = "",
         ) {
             if (state.value.busy || state.value.signedIn || state.value.checkingSession) return
             val address = email.trim()
-            validateAuthCredentials(address, password, register)?.let { validationError ->
+            val validationError =
+                validateAuthCredentials(address, password, register)
+                    ?: if (register) validateRegistrationFields(password, passwordConfirmation, nickname) else null
+            if (validationError != null) {
                 mutableState.value =
                     state.value.copy(
                         message = strings.domainMessage(validationError, strings.get(R.string.credentials_error)),
@@ -98,7 +104,7 @@ class AuthViewModel
             viewModelScope.launch {
                 mutableState.value =
                     try {
-                        val result = if (register) signUp(address, password) else signIn(address, password)
+                        val result = if (register) signUp(address, password, passwordConfirmation, nickname) else signIn(address, password)
                         result.getOrThrow()
                         val hasSession = !register || currentUser() != null
                         AuthUiState(checkingSession = false, signedIn = hasSession, confirmationRequired = !hasSession)

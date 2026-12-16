@@ -5,6 +5,10 @@
     <string name="sign_in_title">Вход</string>
     <string name="email">Электронная почта</string>
     <string name="password">Пароль</string>
+    <string name="repeat_password">Повторите пароль</string>
+    <string name="registration_nickname">Никнейм</string>
+    <string name="password_mismatch">Пароли не совпадают.</string>
+    <string name="nickname_length_error">Никнейм должен содержать от 2 до 30 символов.</string>
     <string name="confirm_email">Подтвердите почту по ссылке из письма и войдите в аккаунт.</string>
     <string name="creating_account">Создаём аккаунт…</string>
     <string name="signing_in">Входим…</string>

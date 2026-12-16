@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,11 +65,13 @@ import com.example.mrdetective.presentation.ui.components.AppCard
 import com.example.mrdetective.presentation.ui.components.AppTextField
 import com.example.mrdetective.presentation.ui.components.CameraAccess
 import com.example.mrdetective.presentation.ui.components.ClueCard
+import com.example.mrdetective.presentation.ui.components.CluePhoto
 import com.example.mrdetective.presentation.ui.components.ClueRewardDialog
 import com.example.mrdetective.presentation.ui.components.ErrorNotice
 import com.example.mrdetective.presentation.ui.components.MorseAlphabetPanel
 import com.example.mrdetective.presentation.ui.components.NumericPuzzleKeypad
 import com.example.mrdetective.presentation.ui.components.NumericPuzzleSlots
+import com.example.mrdetective.presentation.ui.components.SuspectPhoto
 import com.example.mrdetective.presentation.ui.components.TypewriterText
 import com.example.mrdetective.presentation.ui.components.rememberCameraAccess
 import com.example.mrdetective.presentation.ui.theme.AppShapes
@@ -237,7 +238,7 @@ internal fun InventoryScreen(
                                     Modifier.heightIn(min = 140.dp).padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    Box(Modifier.size(40.dp).background(colors.surface2, AppShapes.control))
+                                    CluePhoto(clue.imageUrl, Modifier.fillMaxWidth().height(92.dp))
                                     Text(
                                         clue.title,
                                         style = MaterialTheme.typography.titleMedium,
@@ -259,7 +260,7 @@ internal fun InventoryScreen(
                         AlertDialog(
                             onDismissRequest = { selectedClueId = null },
                             title = { Text(stringResource(R.string.case_item)) },
-                            text = { ClueCard(clue.title, clue.description) },
+                            text = { ClueCard(clue.title, clue.description, image = { CluePhoto(clue.imageUrl, Modifier.size(80.dp)) }) },
                             confirmButton = { AppButton(stringResource(R.string.close), { selectedClueId = null }) },
                             containerColor = colors.bg,
                         )
@@ -569,12 +570,7 @@ internal fun AccusationScreen(
                             border = BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) colors.accent else colors.outline),
                         ) {
                             Column(Modifier.heightIn(min = 154.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(
-                                    Modifier.size(40.dp).background(colors.primary, AppShapes.control),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(suspect.name.take(1), color = colors.onPrimary)
-                                }
+                                SuspectPhoto(suspect.name, suspect.photoUrl, Modifier.size(56.dp))
                                 Text(suspect.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     suspect.profile,
@@ -680,6 +676,7 @@ private fun VerdictCard(
         AppCard(outlined = true) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(label, style = MaterialTheme.typography.bodySmall, color = colors.text2)
+                SuspectPhoto(suspect.name, suspect.photoUrl, Modifier.size(72.dp))
                 Text(suspect.name, style = MaterialTheme.typography.headlineMedium)
                 Text(suspect.profile, style = MaterialTheme.typography.bodySmall, color = colors.text2)
                 truth?.takeIf { it.isNotBlank() }?.let {

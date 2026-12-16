@@ -9,15 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.example.mrdetective.presentation.R
 import com.example.mrdetective.presentation.ui.theme.AppShapes
 import com.example.mrdetective.presentation.ui.theme.AppTheme
@@ -68,7 +71,7 @@ fun SuspectCard(
     onInterrogate: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    avatar: @Composable () -> Unit = { AvatarPlaceholder(name) },
+    avatar: @Composable () -> Unit = { SuspectPhoto(name, null, Modifier.fillMaxWidth().height(118.dp)) },
 ) {
     AppCard(modifier, outlined = true, padding = Spacing.sm) {
         Row(
@@ -99,7 +102,7 @@ fun ClueCard(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
-    image: @Composable () -> Unit = { ImagePlaceholder() },
+    image: @Composable () -> Unit = { CluePhoto(null, Modifier.size(64.dp)) },
 ) {
     AppCard(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -112,18 +115,49 @@ fun ClueCard(
     }
 }
 
+/** Показывает портрет или первую букву имени, пока фото недоступно. */
 @Composable
-private fun AvatarPlaceholder(name: String) {
-    val c = AppTheme.colors
-    Box(
-        modifier = Modifier.fillMaxWidth().height(118.dp).background(c.primary, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(name.take(1), style = MaterialTheme.typography.titleMedium, color = c.onPrimary)
+internal fun SuspectPhoto(
+    name: String,
+    photoUrl: String?,
+    modifier: Modifier,
+) {
+    val colors = AppTheme.colors
+    val fallback: @Composable () -> Unit = {
+        Box(contentAlignment = Alignment.Center) {
+            Text(name.take(1), style = MaterialTheme.typography.titleMedium, color = colors.onPrimary)
+        }
+    }
+    Box(modifier.clip(AppShapes.control).background(colors.primary), contentAlignment = Alignment.Center) {
+        if (photoUrl == null) {
+            fallback()
+        } else {
+            SubcomposeAsyncImage(
+                model = photoUrl,
+                contentDescription = name,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+                loading = { fallback() },
+                error = { fallback() },
+            )
+        }
     }
 }
 
+/** Показывает изображение улики с сохранением пропорций. */
 @Composable
-private fun ImagePlaceholder() {
-    Box(modifier = Modifier.size(64.dp).background(AppTheme.colors.surface2, AppShapes.control))
+internal fun CluePhoto(
+    imageUrl: String?,
+    modifier: Modifier,
+) {
+    Box(modifier.clip(AppShapes.control).background(AppTheme.colors.surface2)) {
+        if (imageUrl != null) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Fit,
+            )
+        }
+    }
 }

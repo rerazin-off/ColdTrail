@@ -12,6 +12,7 @@ interface AuthRepository {
     suspend fun signUp(
         email: String,
         password: String,
+        nickname: String,
     ): Result<String>
 
     /** Завершает текущую сессию игрока. */
