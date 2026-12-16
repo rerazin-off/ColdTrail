@@ -1,9 +1,16 @@
 package com.example.mrdetective.domain.repositories
 
 import com.example.mrdetective.domain.models.DialogueMessage
+import kotlinx.coroutines.flow.Flow
 
 /** Предоставляет историю диалога и обмен репликами с подозреваемым. */
 interface DialogueRepository {
+    /** Отслеживает обновления локальной истории, включая ответы фоновой синхронизации. */
+    fun observeHistory(
+        caseId: Int,
+        suspectId: Int,
+    ): Flow<List<DialogueMessage>>
+
     /** Возвращает историю диалога для указанного дела и подозреваемого. */
     suspend fun getHistory(
         caseId: Int,

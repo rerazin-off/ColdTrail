@@ -5,8 +5,8 @@ import androidx.room3.withWriteTransaction
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.mrdetective.data.local.AppDatabase
+import com.example.mrdetective.data.local.cacheDialogueHistory
 import com.example.mrdetective.data.local.entity.CollectedClueEntity
-import com.example.mrdetective.data.local.entity.DialogueMessageEntity
 import com.example.mrdetective.data.local.entity.NoteEntity
 import com.example.mrdetective.data.local.entity.PuzzleEntity
 import com.example.mrdetective.data.local.entity.SolvedPuzzleEntity
@@ -358,21 +358,8 @@ class OfflineSyncWorker(context: Context, params: WorkerParameters) : CoroutineW
             }
             restApi.getLatestNote("eq.${investigation.id}").firstOrNull()?.let { db.noteDao().upsert(it.toEntity()) }
             for (suspect in suspectDtos) {
-                api.getDialogue("eq.${investigation.id}", "eq.${suspect.id}").forEach { row ->
-                    val messageId = (row["id"] as? Number)?.toLong() ?: return@forEach
-                    db.dialogueDao().insert(
-                        DialogueMessageEntity(
-                            id = messageId,
-                            investigationId = investigation.id,
-                            caseId = case.id,
-                            suspectId = suspect.id,
-                            author = row["author"]?.toString() ?: "player",
-                            text = row["text"]?.toString() ?: "",
-                            createdAt = row["create_at"]?.toString() ?: "",
-                            synced = true,
-                        ),
-                    )
-                }
+                val rows = api.getDialogue("eq.${investigation.id}", "eq.${suspect.id}")
+                db.cacheDialogueHistory(investigation.id, case.id, suspect.id, rows)
             }
         }
     }

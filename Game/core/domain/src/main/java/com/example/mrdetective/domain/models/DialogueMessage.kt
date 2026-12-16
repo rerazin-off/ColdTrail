@@ -15,12 +15,14 @@ enum class MessageAuthor {
  * @property author Автор реплики: игрок или подозреваемый.
  * @property text Текст реплики игрока или подозреваемого.
  * @property createdAt Время создания записи.
+ * @property pending Ожидает ли локальная реплика отправки.
  */
 data class DialogueMessage(
-    val id: Int,
+    val id: Long,
     val caseId: Int,
     val suspectId: Int,
     val author: MessageAuthor,
     val text: String,
     val createdAt: String,
+    val pending: Boolean = false,
 )

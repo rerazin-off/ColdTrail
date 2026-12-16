@@ -18,6 +18,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -42,11 +43,13 @@ class InterrogationViewModelUnitTest {
     private val dialogue = mockk<DialogueRepository>()
     private val strings = mockk<UiStrings>()
     private val suspect = Suspect(id = 2, caseId = 1, name = "Иван Петров", profile = "Сотрудник галереи")
+    private val savedMessages = MutableStateFlow(emptyList<DialogueMessage>())
 
     @Before
     fun setUp() {
         coEvery { suspects.getSuspects(1) } returns Result.success(listOf(suspect))
         coEvery { dialogue.getHistory(1, 2) } returns Result.success(emptyList())
+        every { dialogue.observeHistory(1, 2) } returns savedMessages
     }
 
     @Test
@@ -101,6 +104,32 @@ class InterrogationViewModelUnitTest {
             assertEquals(listOf(outgoing, reply), viewModel.state.value.messages)
             assertEquals("", viewModel.draft.value)
             assertNull(viewModel.attachment.value)
+        }
+
+    @Test
+    fun `ответ из очереди появляется без повторного открытия диалога`() =
+        runTest {
+            val older = DialogueMessage(1, 1, 2, MessageAuthor.SUSPECT, "Предыдущая реплика", "")
+            val pending = DialogueMessage(-100L, 1, 2, MessageAuthor.PLAYER, "Где вы были?", "", pending = true)
+            val sent = pending.copy(id = 2L, pending = false)
+            val reply = DialogueMessage(3, 1, 2, MessageAuthor.SUSPECT, "Дома.", "")
+            coEvery { dialogue.getHistory(1, 2) } returns Result.success(listOf(older))
+            coEvery { dialogue.sendMessage(1, 2, pending.text) } returns Result.success(pending)
+            every { strings.get(R.string.message_pending) } returns "Ожидает отправки"
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            coEvery { dialogue.getHistory(1, 2) } returns Result.success(listOf(older, pending))
+            viewModel.updateDraft(pending.text)
+            viewModel.send()
+            advanceUntilIdle()
+            assertEquals(listOf(older, pending), viewModel.state.value.messages)
+
+            savedMessages.value = listOf(older, sent, reply)
+            advanceUntilIdle()
+            assertEquals(listOf(older, sent, reply), viewModel.state.value.messages)
+            assertFalse(viewModel.state.value.pendingFeedback)
+            assertNull(viewModel.state.value.feedback)
         }
 
     private fun createViewModel(): InterrogationViewModel =

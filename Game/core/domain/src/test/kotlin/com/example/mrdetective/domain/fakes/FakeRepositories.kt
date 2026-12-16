@@ -158,6 +158,11 @@ class FakeDialogueRepository : DialogueRepository {
     val sendCalls = mutableListOf<List<Any?>>()
     val presentCalls = mutableListOf<List<Any?>>()
 
+    override fun observeHistory(
+        caseId: Int,
+        suspectId: Int,
+    ) = kotlinx.coroutines.flow.flowOf(historyResult.getOrDefault(emptyList()))
+
     /**
      * @see DialogueRepository.getHistory
      */

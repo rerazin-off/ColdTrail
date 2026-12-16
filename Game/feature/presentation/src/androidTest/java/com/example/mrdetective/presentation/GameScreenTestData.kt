@@ -165,6 +165,11 @@ internal class GameScreenTestData(private val failing: Boolean = false) {
         }
     private val dialogue =
         object : DialogueRepository by unusedDependency<DialogueRepository>() {
+            override fun observeHistory(
+                caseId: Int,
+                suspectId: Int,
+            ) = flowOf(emptyList<DialogueMessage>())
+
             override suspend fun getHistory(
                 caseId: Int,
                 suspectId: Int,

@@ -8,9 +8,9 @@
 
 ## Скачать и запустить
 
-**[Скачать подписанный APK версии 1.0.3](https://github.com/rerazin-off/ColdTrail/releases/download/v1.0.3/ColdTrail-v1.0.3.apk)** · [Страница релиза](https://github.com/rerazin-off/ColdTrail/releases/tag/v1.0.3) · [Что изменилось](CHANGELOG.md)
+**[Скачать подписанный APK версии 1.0.4](https://github.com/rerazin-off/ColdTrail/releases/download/v1.0.4/ColdTrail-v1.0.4.apk)** · [Страница релиза](https://github.com/rerazin-off/ColdTrail/releases/tag/v1.0.4) · [Что изменилось](CHANGELOG.md)
 
-<a href="https://github.com/rerazin-off/ColdTrail/releases/download/v1.0.3/ColdTrail-v1.0.3.apk"><img src="Documentation/qr.png" width="180" alt="QR-код прямого скачивания APK «Холодный след» 1.0.3"></a>
+<a href="https://github.com/rerazin-off/ColdTrail/releases/download/v1.0.4/ColdTrail-v1.0.4.apk"><img src="Documentation/qr.png" width="180" alt="QR-код прямого скачивания APK «Холодный след» 1.0.4"></a>
 
 1. Открой ссылку на телефоне или отсканируй QR-код. Приложение поддерживает **Android 8.0 и выше**.
 2. Открой скачанный APK и подтверди установку. Если Android запросит разрешение на установку для браузера или файлового менеджера, разреши её в открывшихся настройках.

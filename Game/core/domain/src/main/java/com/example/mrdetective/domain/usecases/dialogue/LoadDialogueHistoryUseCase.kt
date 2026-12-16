@@ -2,6 +2,7 @@ package com.example.mrdetective.domain.usecases.dialogue
 
 import com.example.mrdetective.domain.models.DialogueMessage
 import com.example.mrdetective.domain.repositories.DialogueRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /**
@@ -27,4 +28,10 @@ class LoadDialogueHistoryUseCase
         ): Result<List<DialogueMessage>> {
             return repository.getHistory(caseId, suspectId)
         }
+
+        /** Отслеживает изменения сохранённых реплик открытого диалога. */
+        fun observe(
+            caseId: Int,
+            suspectId: Int,
+        ): Flow<List<DialogueMessage>> = repository.observeHistory(caseId, suspectId)
     }

@@ -180,11 +180,19 @@ interface CaseDao {
 
 /** Хранит историю диалогов и временные сообщения до синхронизации. */
 @Dao interface DialogueDao {
-    /** Отслеживает локальные сообщения для пары «дело и подозреваемый». */
-    @Query("SELECT * FROM dialogue_messages WHERE caseId = :caseId AND suspectId = :suspectId ORDER BY createdAt, id")
+    /** Отслеживает сообщения активного аккаунта, включая смену локального ID расследования при синхронизации. */
+    @Query(
+        """
+        SELECT message.* FROM dialogue_messages AS message
+        WHERE message.suspectId = :suspectId AND message.investigationId = (
+            SELECT id FROM investigations WHERE caseId = :caseId AND userId = :userId ORDER BY updatedAt DESC LIMIT 1
+        )
+        """,
+    )
     fun observeHistory(
         caseId: Int,
         suspectId: Int,
+        userId: String,
     ): Flow<List<DialogueMessageEntity>>
 
     /** Возвращает локальные сообщения для указанного дела и подозреваемого. */

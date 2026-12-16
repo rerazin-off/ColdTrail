@@ -3,11 +3,13 @@ package com.example.mrdetective.data.repository
 import android.content.Context
 import androidx.room3.withWriteTransaction
 import com.example.mrdetective.data.local.AppDatabase
+import com.example.mrdetective.data.local.cacheDialogueHistory
 import com.example.mrdetective.data.local.dao.DialogueDao
 import com.example.mrdetective.data.local.dao.InvestigationDao
 import com.example.mrdetective.data.local.dao.SyncQueueDao
 import com.example.mrdetective.data.local.entity.DialogueMessageEntity
 import com.example.mrdetective.data.local.entity.SyncQueueEntity
+import com.example.mrdetective.data.local.toDialogueHistory
 import com.example.mrdetective.data.local.toDomain
 import com.example.mrdetective.data.network.ConnectivityChecker
 import com.example.mrdetective.data.network.NetworkErrorHandler
@@ -21,6 +23,10 @@ import com.example.mrdetective.domain.repositories.DialogueRepository
 import com.example.mrdetective.domain.usecases.dialogue.MAX_DIALOGUE_MESSAGE_LENGTH
 import com.google.gson.Gson
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -52,6 +58,15 @@ class DialogueRepositoryImpl
         private val gson: Gson,
         @ApplicationContext private val context: Context,
     ) : DialogueRepository {
+        override fun observeHistory(
+            caseId: Int,
+            suspectId: Int,
+        ): Flow<List<DialogueMessage>> =
+            flow {
+                val userId = auth.currentUser() ?: return@flow
+                emitAll(dialogue.observeHistory(caseId, suspectId, userId).map { it.toDialogueHistory() })
+            }
+
         /** Возвращает историю диалога для указанного дела и подозреваемого. */
         override suspend fun getHistory(
             caseId: Int,
@@ -67,39 +82,15 @@ class DialogueRepositoryImpl
                 if (!connected && cached.isEmpty()) throw DomainError.Network(kind = DomainError.Network.Kind.Offline)
                 if (investigation.id > 0 && connected) {
                     try {
-                        val remote =
-                            api.getDialogue("eq.${investigation.id}", "eq.$suspectId").mapNotNull { row ->
-                                val id = (row["id"] as? Number)?.toLong() ?: return@mapNotNull null
-                                DialogueMessageEntity(
-                                    id = id,
-                                    investigationId = investigation.id,
-                                    caseId = caseId,
-                                    suspectId = suspectId,
-                                    author = row["author"]?.toString() ?: "player",
-                                    text = row["text"]?.toString().orEmpty(),
-                                    createdAt = row["create_at"]?.toString().orEmpty(),
-                                    synced = true,
-                                )
-                            }
-                        db.withWriteTransaction {
-                            remote.forEach { dialogue.insert(it) }
-                            val replyIds = remote.filter { it.author == "suspect" }.mapTo(mutableSetOf()) { it.id }
-                            val playerTexts = remote.filter { it.author == "player" }.mapTo(mutableSetOf()) { it.text }
-                            val provisional =
-                                cached.filter {
-                                    it.id < 0 && -it.id in replyIds && it.author == "player" && it.text in playerTexts
-                                }.map { it.id }
-                            if (provisional.isNotEmpty()) {
-                                dialogue.removeProvisionalMessages(investigation.id, suspectId, provisional)
-                            }
-                        }
+                        val rows = api.getDialogue("eq.${investigation.id}", "eq.$suspectId")
+                        db.cacheDialogueHistory(investigation.id, caseId, suspectId, rows)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
                         if (cached.isEmpty()) throw error
                     }
                 }
-                Result.success(dialogue.getInvestigationHistory(investigation.id, suspectId).map { it.toDomain() })
+                Result.success(dialogue.getInvestigationHistory(investigation.id, suspectId).toDialogueHistory())
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

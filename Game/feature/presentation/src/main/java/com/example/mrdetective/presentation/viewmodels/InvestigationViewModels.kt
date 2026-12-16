@@ -28,6 +28,7 @@ import com.example.mrdetective.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -262,7 +263,7 @@ internal data class InterrogationState(
     val loading: Boolean = true,
     val suspect: Suspect? = null,
     val messages: List<DialogueMessage> = emptyList(),
-    val animatedMessageIds: Set<Int> = emptySet(),
+    val animatedMessageIds: Set<Long> = emptySet(),
     val sending: Boolean = false,
     val historyUnavailable: Boolean = false,
     val historyError: String? = null,
@@ -329,6 +330,37 @@ internal class InterrogationViewModel
 
         init {
             load()
+            viewModelScope.launch {
+                history.observe(route.caseId, route.suspectId)
+                    .catch { error ->
+                        mutableState.update { current ->
+                            if (current.messages.isNotEmpty()) {
+                                current
+                            } else {
+                                current.copy(
+                                    historyUnavailable = true,
+                                    historyError = error.uiMessage(strings, strings.get(R.string.history_error)),
+                                )
+                            }
+                        }
+                    }.collect { messages ->
+                        mutableState.update { current ->
+                            if (messages.isEmpty() || current.messages == messages) return@update current
+                            val oldIds = current.messages.mapTo(mutableSetOf()) { it.id }
+                            val stillPending = current.pendingFeedback && messages.any { it.pending }
+                            current.copy(
+                                messages = messages,
+                                animatedMessageIds =
+                                    messages.filter { it.author == MessageAuthor.SUSPECT && it.id !in oldIds }
+                                        .mapTo(mutableSetOf()) { it.id },
+                                historyUnavailable = false,
+                                historyError = null,
+                                feedback = if (current.pendingFeedback && !stillPending) null else current.feedback,
+                                pendingFeedback = stillPending,
+                            )
+                        }
+                    }
+            }
         }
 
         /** Загружает выбранного подозреваемого и сохранённую историю разговора. */
@@ -344,10 +376,10 @@ internal class InterrogationViewModel
                 val historyResult = if (suspect == null) null else history(route.caseId, route.suspectId)
                 val messages = historyResult?.valueOrThrowCancellation()
                 mutableState.value =
-                    previous.copy(
+                    mutableState.value.copy(
                         loading = false,
                         suspect = suspect,
-                        messages = messages ?: previous.messages,
+                        messages = messages ?: mutableState.value.messages,
                         historyUnavailable = messages == null,
                         historyError =
                             (suspectsResult?.exceptionOrNull() ?: historyResult?.exceptionOrNull())
@@ -417,7 +449,8 @@ internal class InterrogationViewModel
                 if (message == null) {
                     val failure = result.exceptionOrNull()
                     mutableState.value =
-                        current.copy(
+                        mutableState.value.copy(
+                            sending = false,
                             feedback =
                                 failure?.uiMessage(strings, strings.get(R.string.message_send_error))
                                     ?: strings.get(R.string.message_send_error),
@@ -428,16 +461,19 @@ internal class InterrogationViewModel
                 savedState["draft"] = ""
                 mutableAttachment.value = null
                 val updated = history(route.caseId, route.suspectId).valueOrThrowCancellation()
-                val messages = if (updated.isNullOrEmpty()) (current.messages + message).distinctBy { it.id } else updated
+                val latest = mutableState.value
+                val messages = if (updated.isNullOrEmpty()) (latest.messages + message).distinctBy { it.id } else updated
                 val oldIds = current.messages.mapTo(mutableSetOf()) { it.id }
                 val outgoing = messages.lastOrNull { it.id !in oldIds && it.author == MessageAuthor.PLAYER && it.text == text }
+                val pending = messages.any { it.pending }
                 mutableState.value =
-                    current.copy(
+                    latest.copy(
+                        sending = false,
                         messages = messages,
                         animatedMessageIds = setOfNotNull(message.id, outgoing?.id) - oldIds,
                         historyUnavailable = updated == null,
-                        feedback = if (message.author == MessageAuthor.PLAYER) strings.get(R.string.message_pending) else null,
-                        pendingFeedback = message.author == MessageAuthor.PLAYER,
+                        feedback = if (pending) strings.get(R.string.message_pending) else null,
+                        pendingFeedback = pending,
                     )
             }
         }

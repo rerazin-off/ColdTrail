@@ -18,6 +18,8 @@ import com.example.mrdetective.domain.models.MessageAuthor
 import com.example.mrdetective.domain.models.Note
 import com.example.mrdetective.domain.models.Puzzle
 import com.example.mrdetective.domain.models.Suspect
+import java.time.Instant
+import kotlin.math.abs
 
 /** Преобразует серверную запись дела для кеша, сохраняя сложность и время создания. */
 fun CaseDto.toEntity() = CaseEntity(id, title, introduction, difficulty, createdAt.orEmpty())
@@ -54,13 +56,22 @@ fun NoteEntity.toDomain() = Note(id, investigationId, text, createdAt, updatedAt
 /** Создаёт модель сообщения и преобразует значение автора в доменный тип. */
 fun DialogueMessageEntity.toDomain() =
     DialogueMessage(
-        id = id.toInt(),
+        id = id,
         caseId = caseId,
         suspectId = suspectId,
         author = if (author.equals("suspect", true)) MessageAuthor.SUSPECT else MessageAuthor.PLAYER,
         text = text,
         createdAt = createdAt,
+        pending = !synced,
     )
+
+/** Упорядочивает сообщения с серверными ISO-датами и локальными миллисекундами. */
+internal fun List<DialogueMessageEntity>.toDialogueHistory(): List<DialogueMessage> =
+    sortedWith(
+        compareBy<DialogueMessageEntity> {
+            it.createdAt.toLongOrNull() ?: runCatching { Instant.parse(it.createdAt).toEpochMilli() }.getOrDefault(0L)
+        }.thenBy { abs(it.id) }.thenBy { it.id },
+    ).map { it.toDomain() }
 
 /** Создаёт публичную модель головоломки из кеша. Ответ проверяется на сервере. */
 fun PuzzleEntity.toDomain() =
